@@ -1,0 +1,13 @@
+package org.example.dato.enums;
+
+public enum TipoObservacion {
+    FOJA_ILEGIBLE,
+    SELLO_FALTANTE,
+    FIRMA_FALTANTE,
+    VALORADO_FALTANTE,
+    VALORADO_INSUFICIENTE,
+    FOLIACION_INCORRECTA,
+    DOCUMENTO_EXTERNO,
+    FUERA_DE_PLAZO,
+    OTRO,
+}
