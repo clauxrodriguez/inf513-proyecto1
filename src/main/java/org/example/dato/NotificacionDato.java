@@ -12,7 +12,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// CU7 - RF-19: bandeja de notificaciones de cada usuario y su envÃ­o por correo
+// CU7 - RF-19: bandeja de notificaciones de cada usuario y su envío por correo
 public class NotificacionDato {
 
     private static final String COLUMNAS = "n.id, n.usuario_id, n.tramite_id, t.codigo, n.tipo, n.mensaje, n.fecha, "
@@ -41,7 +41,7 @@ public class NotificacionDato {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
             List<Notificacion> lista = listar(ps);
-            return lista.isEmpty() ? null : lista.getFirst();
+            return lista.isEmpty() ? null : lista.get(0);
         }
     }
 

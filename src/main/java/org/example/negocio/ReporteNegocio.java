@@ -19,9 +19,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /*
- * CU8 - RF-18: reportes de gesti√≥n. Cada reporte responde con tablas (y barras como gr√°fico) en el correo y adjunta
+ * CU8 - RF-18: reportes de gestiÛn. Cada reporte responde con tablas (y barras como gr·fico) en el correo y adjunta
  * un CSV (separador ";" y UTF-8 con BOM, para abrirlo directamente en Excel).
- * Con ["desde", "hasta"] (AAAA-MM-DD) se limita al rango; sin par√°metros abarca todo el historial.
+ * Con ["desde", "hasta"] (AAAA-MM-DD) se limita al rango; sin par·metros abarca todo el historial.
  */
 public class ReporteNegocio {
 
@@ -30,14 +30,14 @@ public class ReporteNegocio {
 
     // Encabezados legibles para las columnas de las consultas
     private static final Map<String, String> ENCABEZADOS = Map.ofEntries(
-            Map.entry("estado", "Estado"), Map.entry("tramites", "Tr√°mites"), Map.entry("fojas", "Fojas"),
+            Map.entry("estado", "Estado"), Map.entry("tramites", "Tr·mites"), Map.entry("fojas", "Fojas"),
             Map.entry("tipo", "Tipo"), Map.entry("destino", "Destino"), Map.entry("concluidos", "Concluidos"),
-            Map.entry("en_proceso", "En proceso"), Map.entry("rechazados", "Rechazados"), Map.entry("pais", "Pa√≠s"),
+            Map.entry("en_proceso", "En proceso"), Map.entry("rechazados", "Rechazados"), Map.entry("pais", "PaÌs"),
             Map.entry("facultad", "Facultad"), Map.entry("carrera", "Carrera"), Map.entry("total", "Total"),
-            Map.entry("mes", "Mes"), Map.entry("horas_promedio", "Horas h√°biles promedio"),
-            Map.entry("horas_max", "Horas h√°biles m√°ximo"), Map.entry("pct_dentro_72h", "% dentro de 72 h"),
+            Map.entry("mes", "Mes"), Map.entry("horas_promedio", "Horas h·biles promedio"),
+            Map.entry("horas_max", "Horas h·biles m·ximo"), Map.entry("pct_dentro_72h", "% dentro de 72 h"),
             Map.entry("documento", "Documento"), Map.entry("valorados", "Valorados"), Map.entry("total_bs", "Total Bs"),
-            Map.entry("unidad_postgrado", "Unidad de Postgrado"), Map.entry("gestion_diplomado", "Gesti√≥n"),
+            Map.entry("unidad_postgrado", "Unidad de Postgrado"), Map.entry("gestion_diplomado", "GestiÛn"),
             Map.entry("financiamiento", "Financiamiento"), Map.entry("solicitudes", "Solicitudes"),
             Map.entry("pendientes", "Pendientes"), Map.entry("indicador", "Indicador"), Map.entry("valor", "Valor"),
             Map.entry("unidad", "Unidad"));
@@ -50,65 +50,65 @@ public class ReporteNegocio {
 
     // ===================== COMANDOS (respuesta HTML) =====================
 
-    // REPTRAMITES[]  o  REPTRAMITES["desde", "hasta"]: tr√°mites atendidos por estado, tipo, destino y pa√≠s
+    // REPTRAMITES[]  o  REPTRAMITES["desde", "hasta"]: tr·mites atendidos por estado, tipo, destino y paÌs
     public String tramites(LinkedList<String> parametros) throws SQLException {
         LocalDate[] r = rango(parametros, "REPTRAMITES");
         Tabla porEstado = reporteDato.consultar(ReporteDato.TRAMITES_POR_ESTADO, r);
         Tabla porTipo = reporteDato.consultar(ReporteDato.TRAMITES_POR_TIPO, r);
         Tabla porPais = reporteDato.consultar(ReporteDato.TRAMITES_POR_PAIS, r);
         adjuntarCsv("tramites-por-tipo", r, porTipo);
-        return titulo("Tr√°mites atendidos", r)
-                + Html.exito("Total de tr√°mites ingresados: " + suma(porEstado, 1) + " (" + suma(porEstado, 2) + " fojas).")
+        return titulo("Tr·mites atendidos", r)
+                + Html.exito("Total de tr·mites ingresados: " + suma(porEstado, 1) + " (" + suma(porEstado, 2) + " fojas).")
                 + tabla("Por estado", porEstado, 1)
                 + tabla("Por tipo y destino", porTipo, 2)
-                + tabla("Tr√°mites al exterior por pa√≠s", porPais, 1);
+                + tabla("Tr·mites al exterior por paÌs", porPais, 1);
     }
 
-    // REPCARRERA[]  o  REPCARRERA["desde", "hasta"]: distribuci√≥n por facultad y carrera
+    // REPCARRERA[]  o  REPCARRERA["desde", "hasta"]: distribuciÛn por facultad y carrera
     public String porCarrera(LinkedList<String> parametros) throws SQLException {
         LocalDate[] r = rango(parametros, "REPCARRERA");
         Tabla tabla = reporteDato.consultar(ReporteDato.POR_CARRERA, r);
         adjuntarCsv("tramites-por-carrera", r, tabla);
-        return titulo("Distribuci√≥n por carrera", r) + tabla("Tr√°mites por facultad y carrera", tabla, 3);
+        return titulo("DistribuciÛn por carrera", r) + tabla("Tr·mites por facultad y carrera", tabla, 3);
     }
 
-    // REPTIEMPOS[]  o  REPTIEMPOS["desde", "hasta"]: tiempos promedio de despacho (por fecha de conclusi√≥n)
+    // REPTIEMPOS[]  o  REPTIEMPOS["desde", "hasta"]: tiempos promedio de despacho (por fecha de conclusiÛn)
     public String tiempos(LinkedList<String> parametros) throws SQLException {
         LocalDate[] r = rango(parametros, "REPTIEMPOS");
         Tabla global = reporteDato.consultar(ReporteDato.TIEMPOS_GLOBAL, r);
         Tabla porMes = reporteDato.consultar(ReporteDato.TIEMPOS_POR_MES, r);
         adjuntarCsv("tiempos-de-despacho", r, porMes);
-        List<Object> g = global.filas().getFirst();
-        String resumen = numero(g.get(0)) == 0 ? Html.exito("No hay tr√°mites concluidos en el periodo.")
-                : Html.exito("Concluidos: " + g.get(0) + " - promedio " + g.get(1) + " horas h√°biles - m√°ximo " + g.get(2)
-                + " - " + g.get(3) + " % dentro del plazo de 72 horas h√°biles.");
+        List<Object> g = global.filas().get(0);
+        String resumen = numero(g.get(0)) == 0 ? Html.exito("No hay tr·mites concluidos en el periodo.")
+                : Html.exito("Concluidos: " + g.get(0) + " - promedio " + g.get(1) + " horas h·biles - m·ximo " + g.get(2)
+                + " - " + g.get(3) + " % dentro del plazo de 72 horas h·biles.");
         return titulo("Tiempos de despacho", r) + resumen + tabla("Por mes, tipo y destino", porMes, 4);
     }
 
-    // REPVALORADOS[]  o  REPVALORADOS["desde", "hasta"]: valorados de caja registrados (el √°rea no cobra)
+    // REPVALORADOS[]  o  REPVALORADOS["desde", "hasta"]: valorados de caja registrados (el ·rea no cobra)
     public String valorados(LinkedList<String> parametros) throws SQLException {
         LocalDate[] r = rango(parametros, "REPVALORADOS");
         Tabla porDocumento = reporteDato.consultar(ReporteDato.VALORADOS_POR_DOCUMENTO, r);
         Tabla detalle = reporteDato.consultar(ReporteDato.VALORADOS_DETALLE, r);
         adjuntarCsv("valorados", r, detalle);
-        return titulo("Recaudaci√≥n por valorados de caja", r)
+        return titulo("RecaudaciÛn por valorados de caja", r)
                 + Html.exito("Total: " + suma(porDocumento, 1) + " valorados por Bs " + montoTotal(porDocumento, 2)
-                + ". Son importes pagados en Caja y registrados por Recepci√≥n como constancia; el √°rea no cobra.")
+                + ". Son importes pagados en Caja y registrados por RecepciÛn como constancia; el ·rea no cobra.")
                 + tabla("Por documento", porDocumento, 2)
                 + tabla("Detalle por mes, documento y carrera", detalle, -1);
     }
 
-    // REPDESCUENTOS[]: solicitudes del 50% por unidad de postgrado, gesti√≥n y financiamiento
+    // REPDESCUENTOS[]: solicitudes del 50% por unidad de postgrado, gestiÛn y financiamiento
     public String descuentos(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 0, "REPDESCUENTOS[]");
         Tabla tabla = reporteDato.consultar(ReporteDato.DESCUENTOS);
         adjuntarCsv("descuentos", null, tabla);
         return titulo("Descuentos del 50% para diplomado", null)
                 + Html.exito("Total de solicitudes: " + suma(tabla, 3) + ".")
-                + tabla("Por unidad de postgrado, gesti√≥n y financiamiento", tabla, 3);
+                + tabla("Por unidad de postgrado, gestiÛn y financiamiento", tabla, 3);
     }
 
-    // REPOBSERVACIONES[]: inconsistencias m√°s frecuentes
+    // REPOBSERVACIONES[]: inconsistencias m·s frecuentes
     public String observaciones(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 0, "REPOBSERVACIONES[]");
         Tabla tabla = reporteDato.consultar(ReporteDato.OBSERVACIONES);
@@ -118,7 +118,7 @@ public class ReporteNegocio {
                 + tabla("Inconsistencias registradas", tabla, 1);
     }
 
-    // INDICADORES[]  (mes actual)  o  INDICADORES["desde", "hasta"]: indicadores de gesti√≥n (CU2)
+    // INDICADORES[]  (mes actual)  o  INDICADORES["desde", "hasta"]: indicadores de gestiÛn (CU2)
     public String indicadores(LinkedList<String> parametros) throws SQLException {
         LocalDate[] r;
         if (parametros.isEmpty()) {
@@ -129,8 +129,8 @@ public class ReporteNegocio {
         }
         Tabla tabla = reporteDato.consultar(ReporteDato.INDICADORES, r);
         adjuntarCsv("indicadores", r, tabla);
-        return titulo("Indicadores de gesti√≥n", r) + tabla("Indicadores", tabla, -1)
-                + "<p>Sin datos en el periodo, los porcentajes y promedios quedan vac√≠os.</p>";
+        return titulo("Indicadores de gestiÛn", r) + tabla("Indicadores", tabla, -1)
+                + "<p>Sin datos en el periodo, los porcentajes y promedios quedan vacÌos.</p>";
     }
 
     // ===================== PRIVADOS =====================
@@ -155,7 +155,7 @@ public class ReporteNegocio {
                 + ". Se adjunta en CSV para Excel.</p>";
     }
 
-    // columnaBarra: √≠ndice de la columna num√©rica a graficar (-1 = sin gr√°fico)
+    // columnaBarra: Ìndice de la columna numÈrica a graficar (-1 = sin gr·fico)
     private static String tabla(String titulo, Tabla tabla, int columnaBarra) {
         if (tabla.filas().isEmpty()) {
             return Html.exito(titulo + ": sin datos en el periodo.");
@@ -164,7 +164,7 @@ public class ReporteNegocio {
         List<List<Object>> filas = tabla.filas();
         if (columnaBarra >= 0) {
             double maximo = filas.stream().mapToDouble(f -> numero(f.get(columnaBarra))).max().orElse(0);
-            cabeceras.add("Gr√°fico");
+            cabeceras.add("Gr·fico");
             filas = filas.stream().map(f -> {
                 List<Object> fila = new ArrayList<>(f);
                 fila.add(Html.barra(numero(f.get(columnaBarra)), maximo));
@@ -189,7 +189,7 @@ public class ReporteNegocio {
 
     private static void adjuntarCsv(String nombre, LocalDate[] r, Tabla tabla) {
         String sufijo = r == null || (r[0].equals(INICIO) && r[1].equals(FIN)) ? "" : "-" + r[0] + "-a-" + r[1];
-        StringBuilder csv = new StringBuilder("Ôªø");
+        StringBuilder csv = new StringBuilder("?");
         csv.append(tabla.columnas().stream().map(c -> celda(ENCABEZADOS.getOrDefault(c, c))).collect(Collectors.joining(";")))
                 .append("\r\n");
         for (List<Object> fila : tabla.filas()) {
@@ -201,7 +201,7 @@ public class ReporteNegocio {
     }
 
     // Comillas si el texto tiene separador, comillas o saltos; "=", "+", "@" iniciales se neutralizan para que Excel
-    // no los tome como f√≥rmula ("-" no, para no alterar n√∫meros negativos)
+    // no los tome como fÛrmula ("-" no, para no alterar n˙meros negativos)
     private static String celda(String texto) {
         String valor = !texto.isEmpty() && "=+@".indexOf(texto.charAt(0)) >= 0 ? "'" + texto : texto;
         if (valor.contains(";") || valor.contains("\"") || valor.contains("\n") || valor.contains("\r")) {

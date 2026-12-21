@@ -56,9 +56,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /*
- * CU6 - RF-15: Certificado Oficial de Legalizaci√≥n / Constancia de Descuento en PDF/A, firmado y con QR.
+ * CU6 - RF-15: Certificado Oficial de LegalizaciÛn / Constancia de Descuento en PDF/A, firmado y con QR.
  * Se emite dentro de FIRMARLOTE (DespachoNegocio): la autoridad firma el certificado y el expediente con la misma
- * confirmaci√≥n, como en el flujo f√≠sico. RF-16: portal de seguimiento por Registro y C.I.
+ * confirmaciÛn, como en el flujo fÌsico. RF-16: portal de seguimiento por Registro y C.I.
  */
 public class CertificadoOficialNegocio {
 
@@ -104,11 +104,11 @@ public class CertificadoOficialNegocio {
     public record Preparado(CertificadoOficial certificado, byte[] pdf) {
     }
 
-    // ===================== EMISI√ìN (la usa FIRMARLOTE) =====================
+    // ===================== EMISI”N (la usa FIRMARLOTE) =====================
 
     /**
-     * Genera y firma el certificado del tr√°mite. hashExpediente es el SHA-256 del expediente ya firmado, el archivo
-     * que recibe el interesado: con √©l se verifica la integridad desde el QR.
+     * Genera y firma el certificado del tr·mite. hashExpediente es el SHA-256 del expediente ya firmado, el archivo
+     * que recibe el interesado: con Èl se verifica la integridad desde el QR.
      */
     public Preparado preparar(Tramite tramite, String hashExpediente, int fojas, String leyenda,
                               FirmaService.Credencial credencial, FirmaService.DatosFirma datosFirma) throws SQLException {
@@ -152,7 +152,7 @@ public class CertificadoOficialNegocio {
         if (referencia.startsWith("CL-") || referencia.startsWith("CD-")) {
             certificado = certificadoDato.buscarPorNumero(referencia);
             if (certificado == null) {
-                throw new IllegalArgumentException("No existe el certificado N¬∞ " + referencia + ".");
+                throw new IllegalArgumentException("No existe el certificado N∞ " + referencia + ".");
             }
             tramite = TramiteNegocio.obtener(tramiteDato, certificado.getTramiteId());
         } else {
@@ -160,18 +160,18 @@ public class CertificadoOficialNegocio {
             certificado = certificadoDato.buscarVigentePorTramite(tramite.getId());
             CertificadoOficial anulado = certificado == null ? certificadoDato.buscarUltimoPorTramite(tramite.getId()) : null;
             if (anulado != null) {
-                throw new IllegalStateException("El tr√°mite " + tramite.getCodigo() + " no tiene certificado vigente: el "
+                throw new IllegalStateException("El tr·mite " + tramite.getCodigo() + " no tiene certificado vigente: el "
                         + anulado.getNumero() + " fue ANULADO el " + TramiteNegocio.formatear(anulado.getFechaAnulacion())
                         + " (" + anulado.getMotivoAnulacion() + "). Para verlo use VERCERT[\"" + anulado.getNumero() + "\"].");
             }
             if (certificado == null) {
-                throw new IllegalStateException("El tr√°mite " + tramite.getCodigo() + " a√∫n no tiene certificado oficial: "
+                throw new IllegalStateException("El tr·mite " + tramite.getCodigo() + " a˙n no tiene certificado oficial: "
                         + "se emite al firmarlo digitalmente (estado actual: " + tramite.getEstado() + ").");
             }
         }
         Usuario usuario = Sesion.usuario();
         if (usuario.getRol() == RolUsuario.ESTUDIANTE && !tramite.getSolicitanteId().equals(usuario.getId())) {
-            throw new IllegalStateException("Solo puede descargar los certificados de sus propios tr√°mites.");
+            throw new IllegalStateException("Solo puede descargar los certificados de sus propios tr·mites.");
         }
 
         List<Adjunto> archivos = new ArrayList<>();
@@ -179,11 +179,11 @@ public class CertificadoOficialNegocio {
         String expediente = rutaExpedienteFirmado(tramite, certificado);
         String nota;
         if (expediente == null) {
-            nota = "No se encontr√≥ el expediente firmado en el servidor.";
+            nota = "No se encontrÛ el expediente firmado en el servidor.";
         } else {
             byte[] pdf = leer(expediente);
-            if (archivos.getFirst().contenido().length + pdf.length > MAX_ADJUNTOS) {
-                nota = "El expediente legalizado pesa demasiado para el correo: p√≠dalo por partes con VERLEGAJO.";
+            if (archivos.get(0).contenido().length + pdf.length > MAX_ADJUNTOS) {
+                nota = "El expediente legalizado pesa demasiado para el correo: pÌdalo por partes con VERLEGAJO.";
             } else {
                 archivos.add(new Adjunto(tramite.getCodigo() + "-legalizado.pdf", "application/pdf", pdf));
                 nota = "Se adjuntan el certificado y el expediente legalizado.";
@@ -199,7 +199,7 @@ public class CertificadoOficialNegocio {
 
     /*
      * VERIFICARCERT["codigo"]  o  VERIFICARCERT["codigo", "sha256"]  o  VERIFICARCERT["codigo"] con el PDF adjunto.
-     * P√∫blico (RF-15): el c√≥digo puede ser el UUID o la direcci√≥n completa le√≠da del QR (trae tambi√©n el hash).
+     * P˙blico (RF-15): el cÛdigo puede ser el UUID o la direcciÛn completa leÌda del QR (trae tambiÈn el hash).
      */
     public String verificar(LinkedList<String> parametros) throws SQLException {
         if (parametros.isEmpty() || parametros.size() > 2) {
@@ -212,15 +212,15 @@ public class CertificadoOficialNegocio {
         try {
             codigo = UUID.fromString(codigo).toString();
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("El c√≥digo de verificaci√≥n no es v√°lido: '" + entrada + "'.");
+            throw new IllegalArgumentException("El cÛdigo de verificaciÛn no es v·lido: '" + entrada + "'.");
         }
 
         List<Adjunto> pdfs = Sesion.pdfs();
         String origen = hash == null ? null : "el hash indicado";
         boolean esElCertificado = false;
         if (!pdfs.isEmpty()) {
-            hash = pdfService.sha256(pdfs.getFirst().contenido());
-            origen = "el PDF adjunto (" + pdfs.getFirst().nombre() + ")";
+            hash = pdfService.sha256(pdfs.get(0).contenido());
+            origen = "el PDF adjunto (" + pdfs.get(0).nombre() + ")";
             // Si adjuntaron el propio certificado (no el expediente), se compara con el archivo emitido
             CertificadoOficial c = certificadoDato.buscarPorCodigo(UUID.fromString(codigo));
             if (c != null && almacen.existe(c.getRutaPdfa()) && hash.equalsIgnoreCase(pdfService.sha256(leer(c.getRutaPdfa())))) {
@@ -232,34 +232,34 @@ public class CertificadoOficialNegocio {
         Map<String, Object> campos = new LinkedHashMap<>();
         if (v.numero() != null) {
             campos.put("Certificado", v.numero() + " (" + v.tipo() + ")");
-            campos.put("Tr√°mite", v.tramite());
+            campos.put("Tr·mite", v.tramite());
             campos.put("Titular", v.titular());
             campos.put("Emitido", TramiteNegocio.formatear(v.fechaEmision()));
             campos.put("Firma", v.leyendaFirma());
         }
         return switch (v.resultado()) {
-            case "NO_ENCONTRADO" -> Html.error("No existe ning√∫n certificado con el c√≥digo " + codigo + ".");
+            case "NO_ENCONTRADO" -> Html.error("No existe ning˙n certificado con el cÛdigo " + codigo + ".");
             case "ANULADO" -> Html.error("El certificado " + v.numero() + " fue ANULADO"
                     + fechaAnulacion(codigo) + " y no tiene validez.");
             case "HASH_ALTERADO" -> Html.error("El certificado " + v.numero() + " existe, pero " + origen
                     + " NO coincide con el expediente legalizado: el documento fue modificado o no es el original.");
             default -> Html.exito(esElCertificado
-                    ? "V√ÅLIDO: el PDF adjunto es el certificado original, √≠ntegro y vigente."
+                    ? "V¡LIDO: el PDF adjunto es el certificado original, Ìntegro y vigente."
                     : hash == null
-                    ? "V√ÅLIDO: el certificado existe y est√° vigente. Para comprobar la integridad, adjunte el expediente "
+                    ? "V¡LIDO: el certificado existe y est· vigente. Para comprobar la integridad, adjunte el expediente "
                     + "legalizado o indique su SHA-256."
-                    : "V√ÅLIDO: el certificado est√° vigente y " + origen + " es √≠ntegro (SHA-256 coincide).", campos);
+                    : "V¡LIDO: el certificado est· vigente y " + origen + " es Ìntegro (SHA-256 coincide).", campos);
         };
     }
 
-    // SEGUIMIENTO["registro", "ci"]: p√∫blico (RF-16)
+    // SEGUIMIENTO["registro", "ci"]: p˙blico (RF-16)
     public String seguimiento(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 2, "SEGUIMIENTO[\"registro\", \"ci\"]");
         String registro = Parametros.texto(parametros.get(0), "registro", 20);
         String ci = Parametros.texto(parametros.get(1), "C.I.", 20);
         List<Seguimiento> tramites = certificadoDato.seguimiento(registro, ci);
         if (tramites.isEmpty()) {
-            return Html.error("No se encontraron tr√°mites para el Registro " + registro + " y C.I. " + ci
+            return Html.error("No se encontraron tr·mites para el Registro " + registro + " y C.I. " + ci
                     + ". Verifique los datos.");
         }
         List<List<Object>> filas = tramites.stream()
@@ -267,18 +267,18 @@ public class CertificadoOficialNegocio {
                         s.getDestino() == DestinoTramite.EXTERIOR ? "EXTERIOR (" + s.getPaisDestino() + ")" : "NACIONAL",
                         s.getEstado(), TramiteNegocio.formatear(s.getFechaIngreso()),
                         TramiteNegocio.formatear(s.getUltimaActualizacion()),
-                        s.getObservacionesPendientes() == 0 ? "Ninguna" : s.getObservacionesPendientes() + " (acuda a Recepci√≥n)",
+                        s.getObservacionesPendientes() == 0 ? "Ninguna" : s.getObservacionesPendientes() + " (acuda a RecepciÛn)",
                         s.getFinanciamiento() == null ? "" : s.getFinanciamiento(),
                         s.getNroCertificado() == null ? "" : s.getNroCertificado() + " / " + s.getCodigoVerificacion()))
                 .toList();
-        return Html.tabla("Seguimiento de tr√°mites - Registro " + registro, List.of("Tr√°mite", "Tipo", "Destino",
-                "Estado", "Ingreso", "√öltima actualizaci√≥n", "Observaciones", "Financiamiento",
-                "Certificado / c√≥digo de verificaci√≥n"), filas);
+        return Html.tabla("Seguimiento de tr·mites - Registro " + registro, List.of("Tr·mite", "Tipo", "Destino",
+                "Estado", "Ingreso", "⁄ltima actualizaciÛn", "Observaciones", "Financiamiento",
+                "Certificado / cÛdigo de verificaciÛn"), filas);
     }
 
     /*
      * ANULCERT[id|"numero_certificado", "motivo"]  (Administrador o Vicerrector/a). Definitiva: VERIFICARCERT responde
-     * ANULADO y trg_certificado_anular registra qui√©n y cu√°ndo, y avisa al interesado. No se puede deshacer.
+     * ANULADO y trg_certificado_anular registra quiÈn y cu·ndo, y avisa al interesado. No se puede deshacer.
      */
     public String anular(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 2, "ANULCERT[id|\"numero_certificado\", \"motivo\"]");
@@ -292,26 +292,26 @@ public class CertificadoOficialNegocio {
             throw new IllegalStateException("El certificado " + certificado.getNumero() + " ya fue ANULADO el "
                     + TramiteNegocio.formatear(certificado.getFechaAnulacion()) + ".");
         }
-        String motivo = Parametros.texto(parametros.get(1), "motivo de la anulaci√≥n", MAX_MOTIVO);
+        String motivo = Parametros.texto(parametros.get(1), "motivo de la anulaciÛn", MAX_MOTIVO);
         if (motivo.length() < 10) {
-            throw new IllegalArgumentException("Describa el motivo de la anulaci√≥n (al menos 10 caracteres).");
+            throw new IllegalArgumentException("Describa el motivo de la anulaciÛn (al menos 10 caracteres).");
         }
         CertificadoOficial anulado = certificadoDato.anular(certificado.getId(), motivo);
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, anulado.getTramiteId());
         String aviso = tramite.getEstado() == EstadoTramite.FIRMADO_DIGITALMENTE
                 || tramite.getEstado() == EstadoTramite.DERIVADO_RECTORADO
-                ? " El tr√°mite " + tramite.getCodigo() + " queda sin certificado vigente y no podr√° concluirse."
+                ? " El tr·mite " + tramite.getCodigo() + " queda sin certificado vigente y no podr· concluirse."
                 : "";
         return Html.exito("Certificado " + anulado.getNumero() + " ANULADO. Desde ahora VERIFICARCERT responde que no "
-                + "tiene validez y se notific√≥ al interesado." + aviso, campos(anulado, tramite));
+                + "tiene validez y se notificÛ al interesado." + aviso, campos(anulado, tramite));
     }
 
-    // LISCERT[]: √∫ltimos 50 certificados emitidos
+    // LISCERT[]: ˙ltimos 50 certificados emitidos
     public String listar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 0, "LISCERT[]");
         List<CertificadoOficial> certificados = certificadoDato.listar(50);
         if (certificados.isEmpty()) {
-            return Html.exito("Todav√≠a no se emiti√≥ ning√∫n certificado oficial.");
+            return Html.exito("TodavÌa no se emitiÛ ning˙n certificado oficial.");
         }
         Map<Integer, String> codigos = tramiteDato.listar().stream()
                 .collect(Collectors.toMap(Tramite::getId, Tramite::getCodigo));
@@ -319,8 +319,8 @@ public class CertificadoOficialNegocio {
                 .map(c -> Arrays.<Object>asList(c.getNumero(), c.getTipo(), codigos.get(c.getTramiteId()),
                         TramiteNegocio.formatear(c.getFechaEmision()), c.getEstado(), c.getCodigoVerificacion()))
                 .toList();
-        return Html.tabla("Certificados oficiales emitidos", List.of("N√∫mero", "Tipo", "Tr√°mite", "Emisi√≥n", "Estado",
-                "C√≥digo de verificaci√≥n"), filas);
+        return Html.tabla("Certificados oficiales emitidos", List.of("N˙mero", "Tipo", "Tr·mite", "EmisiÛn", "Estado",
+                "CÛdigo de verificaciÛn"), filas);
     }
 
     // ===================== CONTENIDO DEL CERTIFICADO =====================
@@ -340,27 +340,27 @@ public class CertificadoOficialNegocio {
                     String.valueOf(d.getCantidadPaginas()),
                     d.getFolioInicio() == null ? "" : d.getFolioInicio() + " a " + d.getFolioFin()));
         }
-        List<String> parrafos = List.of("El Vicerrectorado de la Universidad Aut√≥noma Gabriel Ren√© Moreno CERTIFICA que "
-                + "los documentos acad√©micos detallados a continuaci√≥n, correspondientes a " + interesado(estudiante, t)
+        List<String> parrafos = List.of("El Vicerrectorado de la Universidad AutÛnoma Gabriel RenÈ Moreno CERTIFICA que "
+                + "los documentos acadÈmicos detallados a continuaciÛn, correspondientes a " + interesado(estudiante, t)
                 + ", fueron emitidos por esta Casa Superior de Estudios y que las firmas y sellos que contienen son "
-                + "aut√©nticos, habi√©ndose verificado su cadena de firmas precedentes y los valorados de legalizaci√≥n.");
+                + "autÈnticos, habiÈndose verificado su cadena de firmas precedentes y los valorados de legalizaciÛn.");
         List<String> notas = new ArrayList<>();
-        notas.add("Expediente " + t.getCodigo() + ": " + fojas + " fojas con foliaci√≥n continua correlativa, "
+        notas.add("Expediente " + t.getCodigo() + ": " + fojas + " fojas con foliaciÛn continua correlativa, "
                 + "firmado digitalmente junto con el presente certificado.");
         if (t.getDestino() == DestinoTramite.EXTERIOR) {
             String institucion = t.getInstitucionDestino() == null ? "" : t.getInstitucionDestino() + ", ";
-            notas.add("Se extiende para su presentaci√≥n en " + institucion + titulo(t.getPaisDestino())
-                    + ". Debe continuar con la firma y sello final de Rectorado y la Apostilla de La Haya en Canciller√≠a.");
+            notas.add("Se extiende para su presentaciÛn en " + institucion + titulo(t.getPaisDestino())
+                    + ". Debe continuar con la firma y sello final de Rectorado y la Apostilla de La Haya en CancillerÌa.");
             if ("ARGENTINA".equalsIgnoreCase(t.getPaisDestino())) {
-                notas.add("Conforme a los requisitos para la Rep√∫blica Argentina, cada certificado se legaliza en fojas "
+                notas.add("Conforme a los requisitos para la Rep˙blica Argentina, cada certificado se legaliza en fojas "
                         + "independientes y separadas.");
             }
         } else {
             notas.add("Se extiende a solicitud del interesado para "
                     + (t.getFinalidad() == null ? "uso en el territorio nacional." : t.getFinalidad() + "."));
         }
-        return new CertificadoPdfService.Contenido("CERTIFICADO OFICIAL DE LEGALIZACI√ìN", numero, parrafos,
-                List.of("N¬∞", "Documento", "Fojas", "Folios"), List.of(0.6f, 6f, 1f, 1.6f), filas, notas, lugarFecha(),
+        return new CertificadoPdfService.Contenido("CERTIFICADO OFICIAL DE LEGALIZACI”N", numero, parrafos,
+                List.of("N∞", "Documento", "Fojas", "Folios"), List.of(0.6f, 6f, 1f, 1.6f), filas, notas, lugarFecha(),
                 leyenda, qr, codigo.toString(), hash, instruccion(codigo));
     }
 
@@ -369,25 +369,25 @@ public class CertificadoOficialNegocio {
         Usuario estudiante = usuarioDato.buscarPorId(t.getSolicitanteId());
         SolicitudDescuento s = descuentoDato.buscarPorTramite(t.getId());
         if (s == null || s.getFinanciamiento() != EstadoFinanciamiento.CON_FINANCIAMIENTO) {
-            throw new IllegalStateException("El tr√°mite " + t.getCodigo() + " no tiene un descuento CON_FINANCIAMIENTO: "
+            throw new IllegalStateException("El tr·mite " + t.getCodigo() + " no tiene un descuento CON_FINANCIAMIENTO: "
                     + "no corresponde emitir la constancia.");
         }
-        List<String> parrafos = List.of("El Vicerrectorado de la Universidad Aut√≥noma Gabriel Ren√© Moreno, en aplicaci√≥n "
-                + "de la Resoluci√≥n Vicerrectoral 01-28/2013 y la Resoluci√≥n 2013/88-01, HACE CONSTAR que "
+        List<String> parrafos = List.of("El Vicerrectorado de la Universidad AutÛnoma Gabriel RenÈ Moreno, en aplicaciÛn "
+                + "de la ResoluciÛn Vicerrectoral 01-28/2013 y la ResoluciÛn 2013/88-01, HACE CONSTAR que "
                 + interesado(estudiante, t) + ", egresado/a de licenciatura, se encuentra habilitado/a para el DESCUENTO "
                 + "DEL 50% en el arancel del diplomado detallado, por haber postulado dentro del plazo reglamentario "
-                + "computado desde su √∫ltima materia vencida.");
+                + "computado desde su ˙ltima materia vencida.");
         String ultimaNota = s.getAnioUltimaNota() + (s.getPeriodoUltimaNota() == null ? "" : " - periodo " + s.getPeriodoUltimaNota());
         List<List<String>> filas = List.of(
                 List.of("Diplomado", s.getNombreDiplomado()),
                 List.of("Unidad de Postgrado", s.getUnidadPostgrado()),
-                List.of("Gesti√≥n", s.getGestionDiplomado()),
-                List.of("Avance Acad√©mico N¬∞", s.getNroAvanceAcademico()),
-                List.of("R√©gimen / √∫ltima nota", s.getRegimen() + " / " + ultimaNota));
+                List.of("GestiÛn", s.getGestionDiplomado()),
+                List.of("Avance AcadÈmico N∞", s.getNroAvanceAcademico()),
+                List.of("RÈgimen / ˙ltima nota", s.getRegimen() + " / " + ultimaNota));
         List<String> notas = List.of(
-                "El beneficio se pierde si el estudiante reprueba un m√≥dulo del diplomado, debiendo cancelar el costo "
-                        + "√≠ntegro de los m√≥dulos restantes.",
-                "Presente esta constancia en la Unidad de Postgrado para su matriculaci√≥n (Secci√≥n III del formulario).");
+                "El beneficio se pierde si el estudiante reprueba un mÛdulo del diplomado, debiendo cancelar el costo "
+                        + "Ìntegro de los mÛdulos restantes.",
+                "Presente esta constancia en la Unidad de Postgrado para su matriculaciÛn (SecciÛn III del formulario).");
         return new CertificadoPdfService.Contenido("CONSTANCIA DE DESCUENTO DEL 50% - MODALIDAD DIPLOMADO", numero,
                 parrafos, List.of("Dato", "Detalle"), List.of(2.2f, 5f), filas, notas, lugarFecha(), leyenda, qr,
                 codigo.toString(), hash, instruccion(codigo));
@@ -395,28 +395,28 @@ public class CertificadoOficialNegocio {
 
     private String interesado(Usuario estudiante, Tramite t) throws SQLException {
         Carrera carrera = carreraDato.buscarPorId(t.getCarreraId());
-        return "Univ. " + estudiante.getNombres() + " " + estudiante.getApellidos() + ", con Registro Universitario N¬∞ "
+        return "Univ. " + estudiante.getNombres() + " " + estudiante.getApellidos() + ", con Registro Universitario N∞ "
                 + estudiante.getRegistro() + " y C.I. " + estudiante.getCi()
                 + (carrera == null ? "" : ", de la carrera de " + carrera.getNombre());
     }
 
     private String instruccion(UUID codigo) {
-        return "Verificaci√≥n p√∫blica: escanee el c√≥digo QR (abre un correo a " + correoVerificacion + " con el asunto "
-                + "listo; solo env√≠elo) o env√≠e un correo con asunto VERIFICARCERT[\"" + codigo
+        return "VerificaciÛn p˙blica: escanee el cÛdigo QR (abre un correo a " + correoVerificacion + " con el asunto "
+                + "listo; solo envÌelo) o envÌe un correo con asunto VERIFICARCERT[\"" + codigo
                 + "\"] adjuntando el expediente legalizado.";
     }
 
     /*
-     * RF-15: el sistema se usa por correo, as√≠ que el QR abre un correo al sistema con el asunto
-     * VERIFICARCERT["codigo","sha256"] ya escrito; la respuesta indica si es V√ÅLIDO, ANULADO o fue alterado.
-     * trg_certificado comprueba que incluya el c√≥digo y el hash del certificado.
+     * RF-15: el sistema se usa por correo, asÌ que el QR abre un correo al sistema con el asunto
+     * VERIFICARCERT["codigo","sha256"] ya escrito; la respuesta indica si es V¡LIDO, ANULADO o fue alterado.
+     * trg_certificado comprueba que incluya el cÛdigo y el hash del certificado.
      */
     static String contenidoQr(String correo, UUID codigo, String hashExpediente) {
         String asunto = "VERIFICARCERT[\"" + codigo + "\",\"" + hashExpediente + "\"]";
         return "mailto:" + correo + "?subject=" + URLEncoder.encode(asunto, StandardCharsets.UTF_8);
     }
 
-    // Direcci√≥n que recibe los comandos (smtp.email en config.properties)
+    // DirecciÛn que recibe los comandos (smtp.email en config.properties)
     private static String correoDelSistema() {
         Properties props = new Properties();
         try (InputStream input = CertificadoOficialNegocio.class.getClassLoader().getResourceAsStream("config.properties")) {
@@ -428,7 +428,7 @@ public class CertificadoOficialNegocio {
         }
         String correo = props.getProperty("smtp.email", "").trim();
         if (correo.isEmpty()) {
-            throw new IllegalStateException("Falta smtp.email en config.properties: es la direcci√≥n del QR de verificaci√≥n.");
+            throw new IllegalStateException("Falta smtp.email en config.properties: es la direcciÛn del QR de verificaciÛn.");
         }
         return correo;
     }
@@ -449,7 +449,7 @@ public class CertificadoOficialNegocio {
 
     // ===================== PRIVADOS =====================
 
-    // El expediente firmado junto con el certificado: el de la versi√≥n que respalda su firma
+    // El expediente firmado junto con el certificado: el de la versiÛn que respalda su firma
     private String rutaExpedienteFirmado(Tramite tramite, CertificadoOficial certificado) throws SQLException {
         FirmaDigital firma = certificado.getFirmaId() == null ? null : firmaDato.buscarPorId(certificado.getFirmaId());
         if (firma == null || firma.getExpedienteId() == null) {
@@ -465,19 +465,19 @@ public class CertificadoOficialNegocio {
     private Map<String, Object> campos(CertificadoOficial c, Tramite t) {
         Map<String, Object> campos = new LinkedHashMap<>();
         campos.put("Certificado", c.getNumero() + " (" + c.getTipo() + ")");
-        campos.put("Tr√°mite", t.getCodigo() + " - " + t.getEstado());
+        campos.put("Tr·mite", t.getCodigo() + " - " + t.getEstado());
         campos.put("Emitido", TramiteNegocio.formatear(c.getFechaEmision()));
         campos.put("Estado", c.getEstado() == EstadoCertificado.VIGENTE ? "VIGENTE" : "ANULADO");
         if (c.getEstado() == EstadoCertificado.ANULADO) {
             campos.put("Anulado", TramiteNegocio.formatear(c.getFechaAnulacion()) + " - " + c.getMotivoAnulacion());
         }
         campos.put("Firma", c.getLeyendaFirma());
-        campos.put("C√≥digo de verificaci√≥n", c.getCodigoVerificacion());
+        campos.put("CÛdigo de verificaciÛn", c.getCodigoVerificacion());
         campos.put("SHA-256 del expediente", c.getHashSha256());
         return campos;
     }
 
-    // Fecha p√∫blica de la anulaci√≥n (el motivo solo se muestra al personal)
+    // Fecha p˙blica de la anulaciÛn (el motivo solo se muestra al personal)
     private String fechaAnulacion(String codigo) throws SQLException {
         CertificadoOficial c = certificadoDato.buscarPorCodigo(UUID.fromString(codigo));
         return c == null || c.getFechaAnulacion() == null ? "" : " el " + TramiteNegocio.formatear(c.getFechaAnulacion());

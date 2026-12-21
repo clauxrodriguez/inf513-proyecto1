@@ -9,8 +9,9 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <lombok.version>1.18.48</lombok.version>
     </properties>
@@ -26,7 +27,7 @@
             <artifactId>javax.mail</artifactId>
             <version>1.6.2</version>
         </dependency>
-        <!-- RF-05: uni贸n de PDFs, foliaci贸n y lectura de p谩ginas del expediente -->
+        <!-- RF-05: uni髇 de PDFs, foliaci髇 y lectura de p醙inas del expediente -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
@@ -38,7 +39,7 @@
             <artifactId>xmpbox</artifactId>
             <version>3.0.3</version>
         </dependency>
-        <!-- RF-15: c贸digo QR de verificaci贸n del certificado -->
+        <!-- RF-15: c骴igo QR de verificaci髇 del certificado -->
         <dependency>
             <groupId>com.google.zxing</groupId>
             <artifactId>core</artifactId>
@@ -61,7 +62,7 @@
     <build>
         <plugins>
             <!-- Desde JDK 23 javac ya no ejecuta procesadores de anotaciones del classpath:
-                 hay que declarar Lombok expl铆citamente para que genere getters/setters. -->
+                 hay que declarar Lombok expl韈itamente para que genere getters/setters. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -75,6 +76,24 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                            <includeScope>runtime</includeScope>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -32,10 +32,10 @@ public class GuiaProcesalNegocio {
         this.tramiteDato = new TramiteDato(conexion);
     }
 
-    // GUIAPROCESAL["tipo","destino"]  (destino vac√≠o = NACIONAL)
+    // GUIAPROCESAL["tipo","destino"]  (destino vacÌo = NACIONAL)
     public String guia(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 2, "GUIAPROCESAL[\"LEGALIZACION|DESCUENTO_DIPLOMADO\",\"NACIONAL|EXTERIOR\"]");
-        TipoTramite tipo = Parametros.parsearEnum(TipoTramite.class, parametros.get(0), "tipo de tr√°mite");
+        TipoTramite tipo = Parametros.parsearEnum(TipoTramite.class, parametros.get(0), "tipo de tr·mite");
         String destinoTexto = parametros.get(1);
         DestinoTramite destino = destinoTexto == null || destinoTexto.isBlank() ? DestinoTramite.NACIONAL
                 : Parametros.parsearEnum(DestinoTramite.class, destinoTexto, "destino");
@@ -46,8 +46,8 @@ public class GuiaProcesalNegocio {
         if (pasos.isEmpty()) {
             return Html.exito("No hay pasos registrados para " + tipo + " " + destino + " (vea LISFLUJOPASO).");
         }
-        StringBuilder html = new StringBuilder("<h3>Gu√≠a procesal: " + tipo + " - " + destino + "</h3>")
-                .append("<table border='1' cellspacing='0'><tr><th>Paso</th><th>Unidad</th><th>Qu√© se hace</th>")
+        StringBuilder html = new StringBuilder("<h3>GuÌa procesal: " + tipo + " - " + destino + "</h3>")
+                .append("<table border='1' cellspacing='0'><tr><th>Paso</th><th>Unidad</th><th>QuÈ se hace</th>")
                 .append("<th>Firma requerida</th><th>Sello requerido</th></tr>");
         for (PasoGuia p : pasos) {
             html.append("<tr><td ").append(CELDA).append("><b>").append(p.getOrden()).append(". ")
@@ -58,7 +58,7 @@ public class GuiaProcesalNegocio {
         return html.append("</table>").toString();
     }
 
-    // FLUJOTRAMITE[id|"codigo"]: d√≥nde est√° el tr√°mite y de d√≥nde viene cada documento
+    // FLUJOTRAMITE[id|"codigo"]: dÛnde est· el tr·mite y de dÛnde viene cada documento
     public String flujoTramite(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "FLUJOTRAMITE[id|\"codigo\"]");
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, parametros.getFirst());
@@ -69,16 +69,16 @@ public class GuiaProcesalNegocio {
         return html;
     }
 
-    /** Ruta del tr√°mite: pasos cumplidos, el actual y los pendientes. */
+    /** Ruta del tr·mite: pasos cumplidos, el actual y los pendientes. */
     public String flujo(Tramite tramite) throws SQLException {
         List<PasoGuia> pasos = guiaDato.flujoTramite(tramite.getCodigo());
         if (pasos.isEmpty()) {
-            return Html.exito("No hay pasos de flujo registrados para este tipo de tr√°mite.");
+            return Html.exito("No hay pasos de flujo registrados para este tipo de tr·mite.");
         }
-        StringBuilder html = new StringBuilder("<h3>Ruta del tr√°mite " + Html.escapar(tramite.getCodigo())
+        StringBuilder html = new StringBuilder("<h3>Ruta del tr·mite " + Html.escapar(tramite.getCodigo())
                 + " (" + tramite.getEstado() + ")</h3>");
         if (tramite.getEstado() == EstadoTramite.RECHAZADO) {
-            html.append("<p style='color:red;'><b>Tr√°mite rechazado:</b> no contin√∫a el flujo.</p>");
+            html.append("<p style='color:red;'><b>Tr·mite rechazado:</b> no contin˙a el flujo.</p>");
         }
         html.append("<table border='1' cellspacing='0'><tr><th>Estado</th><th>Paso</th><th>Unidad</th>")
                 .append("<th>Firma requerida</th><th>Sello requerido</th></tr>");
@@ -108,18 +108,18 @@ public class GuiaProcesalNegocio {
     // RN-04: por documento, la unidad que lo emite y la cadena de firmas y sellos que debe traer
     private String rutaDocumentos(List<RutaDocumento> rutas) {
         if (rutas.isEmpty()) {
-            return Html.exito("El tr√°mite a√∫n no tiene documentos registrados.");
+            return Html.exito("El tr·mite a˙n no tiene documentos registrados.");
         }
         Map<String, List<RutaDocumento>> porDocumento = new LinkedHashMap<>();
         rutas.forEach(r -> porDocumento.computeIfAbsent(r.getDocumentoCodigo(), k -> new java.util.ArrayList<>()).add(r));
 
         StringBuilder html = new StringBuilder("<h3>Origen y firmas precedentes de cada documento</h3><ul>");
         for (List<RutaDocumento> cadena : porDocumento.values()) {
-            RutaDocumento primero = cadena.getFirst();
+            RutaDocumento primero = cadena.get(0);
             html.append("<li><b>").append(Html.escapar(primero.getDocumento())).append("</b> (emite: ")
                     .append(Html.escapar(primero.getUnidadEmisora())).append(")<br>");
             if (primero.getOrden() == null) {
-                html.append("Sin firmas precedentes registradas en el cat√°logo.");
+                html.append("Sin firmas precedentes registradas en el cat·logo.");
             } else {
                 for (int i = 0; i < cadena.size(); i++) {
                     RutaDocumento r = cadena.get(i);

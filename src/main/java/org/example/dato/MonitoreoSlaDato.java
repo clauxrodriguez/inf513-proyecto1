@@ -19,7 +19,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// CU7 - RF-17: semÃ¡foro SLA, tiempos por fase, alertas y configuraciÃ³n del plazo
+// CU7 - RF-17: semáforo SLA, tiempos por fase, alertas y configuración del plazo
 public class MonitoreoSlaDato {
 
     private static final String COLUMNAS_ALERTA = "a.id, a.tramite_id, t.codigo, a.tipo, a.horas_transcurridas, "
@@ -31,7 +31,7 @@ public class MonitoreoSlaDato {
         this.conexionDB = conexionDB;
     }
 
-    // TrÃ¡mites en curso, los mÃ¡s prÃ³ximos a vencer primero
+    // Trámites en curso, los más próximos a vencer primero
     public List<SemaforoSla> semaforoEnCurso() throws SQLException {
         String sql = "SELECT tramite_id, codigo, tipo, estado, es_final, prioridad, fecha_ingreso, horas_consumidas, "
                 + "plazo_horas, porcentaje, semaforo FROM v_semaforo_sla WHERE NOT es_final "
@@ -85,7 +85,7 @@ public class MonitoreoSlaDato {
         }
     }
 
-    /** Crea las alertas nuevas y avisa a RecepciÃ³n; devuelve cuÃ¡ntas se crearon. */
+    /** Crea las alertas nuevas y avisa a Recepción; devuelve cuántas se crearon. */
     public int generarAlertas() throws SQLException {
         try (Connection conn = conexionDB.connect();
              PreparedStatement ps = conn.prepareStatement("SELECT fn_generar_alertas_sla()");
@@ -110,7 +110,7 @@ public class MonitoreoSlaDato {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
             List<AlertaSla> lista = alertas(ps);
-            return lista.isEmpty() ? null : lista.getFirst();
+            return lista.isEmpty() ? null : lista.get(0);
         }
     }
 
@@ -140,7 +140,7 @@ public class MonitoreoSlaDato {
         }
     }
 
-    // tipo NULL = configuraciÃ³n general; UNIQUE no impide dos NULL, por eso UPDATE y si no existÃ­a INSERT
+    // tipo NULL = configuración general; UNIQUE no impide dos NULL, por eso UPDATE y si no existía INSERT
     public void guardarConfiguracion(TipoTramite tipo, BigDecimal plazo, BigDecimal porcentaje) throws SQLException {
         try (Connection conn = conexionDB.connect()) {
             conn.setAutoCommit(false);
