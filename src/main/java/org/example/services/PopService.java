@@ -134,7 +134,7 @@ public class PopService implements AutoCloseable {
     }
 
     public String getMail(String mailIndex) throws IOException {
-        enviar("RETR " + mailIndex, "RETR " + mailIndex);
+        comando("RETR " + mailIndex);
         return getData(entrada);
     }
 
@@ -164,9 +164,23 @@ public class PopService implements AutoCloseable {
         } else if (Part.ATTACHMENT.equalsIgnoreCase(parte.getDisposition()) || parte.getFileName() != null) {
             String nombre = parte.getFileName() == null ? "adjunto" : MimeUtility.decodeText(parte.getFileName());
             try (InputStream datos = parte.getInputStream()) {
-                adjuntos.add(new Adjunto(nombre, parte.getContentType(), datos.readAllBytes()));
+                adjuntos.add(new Adjunto(nombre, parte.getContentType(), leerTodosLosBytes(datos)));
             }
         }
+    }
+
+    /*
+     * No usar InputStream.readAllBytes() con javax.mail 1.6.2: BASE64DecoderStream.read(buf, off, 0)
+     * devuelve -1 en vez de 0, por lo que readAllBytes() trunca cualquier adjunto mayor a 8192 bytes.
+     */
+    private static byte[] leerTodosLosBytes(InputStream datos) throws IOException {
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int leidos;
+        while ((leidos = datos.read(buffer)) != -1) {
+            salida.write(buffer, 0, leidos);
+        }
+        return salida.toByteArray();
     }
 
     static protected String getData(BufferedReader buffer) throws IOException {
