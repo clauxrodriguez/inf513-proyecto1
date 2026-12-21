@@ -129,7 +129,7 @@ public class UsuarioNegocio {
                         u.getCarreraId() == null ? null : carreras.get(u.getCarreraId()),
                         u.getCargo(), u.isActivo() ? "Activo" : "Inactivo"))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Nombres", "Apellidos", "CI", "Registro", "Email", "Teléfono",
+        return Html.tabla(titulo, List.of("ID", "Nombres", "Apellidos", "CI", "Registro", "Email", "Telefono",
                 "Rol", "Carrera", "Cargo", "Estado"), filas);
     }
 
@@ -192,8 +192,8 @@ public class UsuarioNegocio {
             usuarioDato.eliminar(id);
         } catch (SQLException e) {
             if (FK_VIOLATION.equals(e.getSQLState())) {
-                throw new IllegalStateException("No se puede eliminar el usuario: tiene trámites, firmas u otros "
-                        + "registros asociados. Desactívelo en su lugar.");
+                throw new IllegalStateException("No se puede eliminar el usuario: tiene tramites, firmas u otros "
+                        + "registros asociados. Desactivelo en su lugar.");
             }
             throw e;
         }
@@ -201,7 +201,7 @@ public class UsuarioNegocio {
 
     public Usuario obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id del usuario debe ser un número positivo.");
+            throw new IllegalArgumentException("El id del usuario debe ser un numero positivo.");
         }
         Usuario usuario = usuarioDato.buscarPorId(id);
         if (usuario == null) {
@@ -245,7 +245,7 @@ public class UsuarioNegocio {
         usuario.setApellidos(requerido(apellidos, "apellidos", MAX_APELLIDOS));
         usuario.setCi(requerido(ci, "CI", MAX_CI));
         usuario.setEmail(validarEmail(email));
-        usuario.setTelefono(opcional(telefono, "teléfono", MAX_TELEFONO));
+        usuario.setTelefono(opcional(telefono, "telefono", MAX_TELEFONO));
         usuario.setRol(parsearRol(rol));
         usuario.setCargo(parsearCargo(cargo));
         usuario.setRegistro(opcional(registro, "registro", MAX_REGISTRO));
@@ -310,7 +310,7 @@ public class UsuarioNegocio {
         boolean otroActivo = usuarioDato.listarPorRol(RolUsuario.VICERRECTOR).stream()
                 .anyMatch(u -> u.isActivo() && !u.getId().equals(idActual));
         if (otroActivo) {
-            throw new IllegalStateException("Ya existe un Vicerrector activo. Desactívelo antes de asignar otro.");
+            throw new IllegalStateException("Ya existe un Vicerrector activo. Desactivelo antes de asignar otro.");
         }
     }
 
@@ -319,7 +319,7 @@ public class UsuarioNegocio {
         try {
             return RolUsuario.valueOf(valor);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Rol inválido: '" + rol + "'. Valores permitidos: "
+            throw new IllegalArgumentException("Rol invalido: '" + rol + "'. Valores permitidos: "
                     + Arrays.toString(RolUsuario.values()));
         }
     }
@@ -331,7 +331,7 @@ public class UsuarioNegocio {
         try {
             return CargoInstitucional.valueOf(cargo.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Cargo inválido: '" + cargo + "'. Valores permitidos: "
+            throw new IllegalArgumentException("Cargo invalido: '" + cargo + "'. Valores permitidos: "
                     + Arrays.toString(CargoInstitucional.values()));
         }
     }
@@ -339,7 +339,7 @@ public class UsuarioNegocio {
     private String validarEmail(String email) {
         String limpio = requerido(email, "email", MAX_EMAIL).toLowerCase();
         if (!EMAIL.matcher(limpio).matches()) {
-            throw new IllegalArgumentException("El email '" + limpio + "' no tiene un formato válido.");
+            throw new IllegalArgumentException("El email '" + limpio + "' no tiene un formato valido.");
         }
         return limpio;
     }

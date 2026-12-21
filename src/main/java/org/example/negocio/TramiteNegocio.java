@@ -40,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// CU3 - RF-02 / RF-03: registro y tipificación del trámite, y su ficha consolidada
+// CU3 - RF-02 / RF-03: registro y tipificacion del tramite, y su ficha consolidada
 public class TramiteNegocio {
 
     private static final int MAX_PAIS = 80;
@@ -49,7 +49,7 @@ public class TramiteNegocio {
     private static final int MAX_MOTIVO = 255;
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    // Recepción puede corregir el trámite mientras no llegue a la bandeja de despacho
+    // Recepcion puede corregir el tramite mientras no llegue a la bandeja de despacho
     private static final Set<EstadoTramite> EDITABLES =
             EnumSet.of(EstadoTramite.INGRESADO, EstadoTramite.EN_REVISION, EstadoTramite.OBSERVADO);
 
@@ -92,30 +92,30 @@ public class TramiteNegocio {
     // LISTRAMITE[]  o  LISTRAMITE["estado"]
     public String listar(LinkedList<String> parametros) throws SQLException {
         if (parametros.isEmpty()) {
-            return tabla("Trámites registrados", tramiteDato.listar());
+            return tabla("Tramites registrados", tramiteDato.listar());
         }
         Parametros.validarCantidad(parametros, 1, "LISTRAMITE[]  o  LISTRAMITE[\"estado\"]");
         EstadoTramite estado = Parametros.parsearEnum(EstadoTramite.class, parametros.getFirst(), "estado");
-        return tabla("Trámites en estado " + estado, tramiteDato.listarPorEstado(estado));
+        return tabla("Tramites en estado " + estado, tramiteDato.listarPorEstado(estado));
     }
 
     // BUSTRAMITE[id|"codigo"]: ficha completa con documentos, requisitos, descuento, expediente y pendientes
     public String buscar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "BUSTRAMITE[id|\"codigo\"]");
-        return ficha("Trámite " , obtener(tramiteDato, parametros.getFirst()));
+        return ficha("Tramite " , obtener(tramiteDato, parametros.getFirst()));
     }
 
     // REGTRAMITE["tipo",solicitante_id,carrera_id,"destino","pais_destino","institucion_destino","finalidad","prioridad"]
     public String registrar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 8, FORMATO_REG);
         Tramite tramite = new Tramite();
-        tramite.setTipo(Parametros.parsearEnum(TipoTramite.class, parametros.get(0), "tipo de trámite"));
+        tramite.setTipo(Parametros.parsearEnum(TipoTramite.class, parametros.get(0), "tipo de tramite"));
         tramite.setSolicitanteId(Parametros.parsearId(parametros.get(1)));
         String carrera = parametros.get(2);
         tramite.setCarreraId(carrera == null || carrera.isBlank() ? null : Parametros.parsearId(carrera));
         asignarDestino(tramite, parametros, 3);
         Tramite registrado = registrar(tramite);
-        return ficha("Trámite registrado correctamente: ", registrado);
+        return ficha("Tramite registrado correctamente: ", registrado);
     }
 
     // MODTRAMITE[id|"codigo","destino","pais_destino","institucion_destino","finalidad","prioridad"]
@@ -126,13 +126,13 @@ public class TramiteNegocio {
         cambios.setId(actual.getId());
         cambios.setTipo(actual.getTipo());
         asignarDestino(cambios, parametros, 1);
-        return ficha("Trámite modificado correctamente: ", modificar(actual, cambios));
+        return ficha("Tramite modificado correctamente: ", modificar(actual, cambios));
     }
 
     /*
      * ESTTRAMITE[id|"codigo","estado","motivo"]  (RF-08)
-     * trg_tramite_validar_estado decide si la transición es válida y si se cumplen sus condiciones;
-     * aquí se controla quién puede llevar el trámite a cada estado.
+     * trg_tramite_validar_estado decide si la transicion es valida y si se cumplen sus condiciones;
+     * aqui se controla quien puede llevar el tramite a cada estado.
      */
     public String cambiarEstado(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 3, "ESTTRAMITE[id|\"codigo\",\"estado\",\"motivo\"]");
@@ -141,19 +141,19 @@ public class TramiteNegocio {
         String motivo = Parametros.textoOpcional(parametros.get(2), "motivo", MAX_MOTIVO);
 
         if (nuevo == tramite.getEstado()) {
-            throw new IllegalStateException("El trámite " + tramite.getCodigo() + " ya está " + nuevo + ".");
+            throw new IllegalStateException("El tramite " + tramite.getCodigo() + " ya esta " + nuevo + ".");
         }
         if (nuevo == EstadoTramite.FIRMADO_DIGITALMENTE) {
             throw new IllegalArgumentException("El estado FIRMADO_DIGITALMENTE se asigna al ejecutar la firma digital.");
         }
         if (nuevo == EstadoTramite.RECHAZADO && motivo == null) {
-            throw new IllegalArgumentException("Indique el motivo del rechazo: queda en la bitácora del trámite.");
+            throw new IllegalArgumentException("Indique el motivo del rechazo: queda en la bitacora del tramite.");
         }
         validarResponsable(tramite, nuevo);
 
         EstadoTramite anterior = tramite.getEstado();
         Tramite actualizado = tramiteDato.cambiarEstado(tramite.getId(), nuevo, motivo);
-        return Html.exito("Trámite " + actualizado.getCodigo() + ": " + anterior + " → " + actualizado.getEstado()
+        return Html.exito("Tramite " + actualizado.getCodigo() + ": " + anterior + " → " + actualizado.getEstado()
                 + (motivo == null ? "." : ". Motivo: " + motivo))
                 + guiaNegocio.flujo(actualizado);
     }
@@ -170,9 +170,9 @@ public class TramiteNegocio {
                     + tramite.getSolicitanteId() + " es " + solicitante.getRol() + ").");
         }
         if (!solicitante.isActivo()) {
-            throw new IllegalArgumentException("El estudiante con id " + tramite.getSolicitanteId() + " está inactivo.");
+            throw new IllegalArgumentException("El estudiante con id " + tramite.getSolicitanteId() + " esta inactivo.");
         }
-        // Sin carrera explícita se usa la del estudiante
+        // Sin carrera explicita se usa la del estudiante
         if (tramite.getCarreraId() == null) {
             if (solicitante.getCarreraId() == null) {
                 throw new IllegalArgumentException("El estudiante no tiene carrera registrada: indique carrera_id.");
@@ -186,25 +186,25 @@ public class TramiteNegocio {
         return tramiteDato.guardar(tramite);
     }
 
-    // Un cambio de país quita los requisitos que dejan de aplicar y agrega los nuevos (trg_tramite_pais, RN-05)
+    // Un cambio de pais quita los requisitos que dejan de aplicar y agrega los nuevos (trg_tramite_pais, RN-05)
     public Tramite modificar(Tramite actual, Tramite cambios) throws SQLException {
         validarEditable(actual);
         validarDestino(cambios);
         return tramiteDato.actualizar(cambios);
     }
 
-    // ===================== AYUDAS COMPARTIDAS POR LOS NEGOCIOS DEL TRÁMITE =====================
+    // ===================== AYUDAS COMPARTIDAS POR LOS NEGOCIOS DEL TRAMITE =====================
 
-    /** Busca por id numérico o por código (LEG-2026-000001). */
+    /** Busca por id numerico o por codigo (LEG-2026-000001). */
     public static Tramite obtener(TramiteDato tramiteDato, String referencia) throws SQLException {
         if (referencia == null || referencia.isBlank()) {
-            throw new IllegalArgumentException("Indique el id o el código del trámite.");
+            throw new IllegalArgumentException("Indique el id o el codigo del tramite.");
         }
         String limpio = referencia.trim().toUpperCase();
         Tramite tramite = Parametros.esNumero(limpio)
                 ? tramiteDato.buscarPorId(Integer.parseInt(limpio)) : tramiteDato.buscarPorCodigo(limpio);
         if (tramite == null) {
-            throw new IllegalArgumentException("No existe el trámite '" + limpio + "'.");
+            throw new IllegalArgumentException("No existe el tramite '" + limpio + "'.");
         }
         return tramite;
     }
@@ -212,22 +212,22 @@ public class TramiteNegocio {
     public static Tramite obtener(TramiteDato tramiteDato, Integer id) throws SQLException {
         Tramite tramite = tramiteDato.buscarPorId(id);
         if (tramite == null) {
-            throw new IllegalArgumentException("No existe el trámite con id " + id + ".");
+            throw new IllegalArgumentException("No existe el tramite con id " + id + ".");
         }
         return tramite;
     }
 
     public static void validarEditable(Tramite tramite) {
         if (!EDITABLES.contains(tramite.getEstado())) {
-            throw new IllegalStateException("El trámite " + tramite.getCodigo() + " está " + tramite.getEstado()
+            throw new IllegalStateException("El tramite " + tramite.getCodigo() + " esta " + tramite.getEstado()
                     + ": solo se modifica en INGRESADO, EN_REVISION u OBSERVADO.");
         }
     }
 
     public static void validarTipo(Tramite tramite, TipoTramite tipo) {
         if (tramite.getTipo() != tipo) {
-            throw new IllegalArgumentException("El trámite " + tramite.getCodigo() + " es de " + tramite.getTipo()
-                    + "; esta operación es solo para " + tipo + ".");
+            throw new IllegalArgumentException("El tramite " + tramite.getCodigo() + " es de " + tramite.getTipo()
+                    + "; esta operacion es solo para " + tipo + ".");
         }
     }
 
@@ -238,9 +238,9 @@ public class TramiteNegocio {
     // ===================== PRIVADOS =====================
 
     /*
-     * Recepción conduce la revisión, el despacho a bandeja, la derivación y la entrega;
+     * Recepcion conduce la revision, el despacho a bandeja, la derivacion y la entrega;
      * la autoridad vigente (Vicerrector/a o suplente) devuelve con observaciones desde la bandeja;
-     * Rectorado concluye los trámites EXTERIOR que recibió para el sello final.
+     * Rectorado concluye los tramites EXTERIOR que recibio para el sello final.
      */
     private void validarResponsable(Tramite tramite, EstadoTramite nuevo) throws SQLException {
         Usuario usuario = Sesion.usuario();
@@ -252,7 +252,7 @@ public class TramiteNegocio {
             default -> operador;
         };
         if (!permitido) {
-            throw new IllegalStateException("Su rol (" + usuario.getRol() + ") no puede pasar el trámite de "
+            throw new IllegalStateException("Su rol (" + usuario.getRol() + ") no puede pasar el tramite de "
                     + tramite.getEstado() + " a " + nuevo + ".");
         }
     }
@@ -263,36 +263,36 @@ public class TramiteNegocio {
         return autoridad != null && autoridad.equals(usuario.getId());
     }
 
-    // Lee destino, país, institución, finalidad y prioridad desde la posición indicada
+    // Lee destino, pais, institucion, finalidad y prioridad desde la posicion indicada
     private void asignarDestino(Tramite tramite, LinkedList<String> p, int i) {
         String destino = p.get(i);
         tramite.setDestino(destino == null || destino.isBlank() ? DestinoTramite.NACIONAL
                 : Parametros.parsearEnum(DestinoTramite.class, destino, "destino"));
-        String pais = Parametros.textoOpcional(p.get(i + 1), "país de destino", MAX_PAIS);
+        String pais = Parametros.textoOpcional(p.get(i + 1), "pais de destino", MAX_PAIS);
         tramite.setPaisDestino(pais == null ? null : pais.toUpperCase());
-        tramite.setInstitucionDestino(Parametros.textoOpcional(p.get(i + 2), "institución de destino", MAX_INSTITUCION));
+        tramite.setInstitucionDestino(Parametros.textoOpcional(p.get(i + 2), "institucion de destino", MAX_INSTITUCION));
         tramite.setFinalidad(Parametros.textoOpcional(p.get(i + 3), "finalidad", MAX_FINALIDAD));
         String prioridad = p.get(i + 4);
         tramite.setPrioridad(prioridad == null || prioridad.isBlank() ? PrioridadTramite.NORMAL
                 : Parametros.parsearEnum(PrioridadTramite.class, prioridad, "prioridad"));
     }
 
-    // RF-03 y CHECKs de tramite: EXTERIOR exige país (Apostilla); el descuento siempre es NACIONAL
+    // RF-03 y CHECKs de tramite: EXTERIOR exige pais (Apostilla); el descuento siempre es NACIONAL
     private void validarDestino(Tramite tramite) {
         if (tramite.getTipo() == TipoTramite.DESCUENTO_DIPLOMADO && tramite.getDestino() != DestinoTramite.NACIONAL) {
-            throw new IllegalArgumentException("El trámite DESCUENTO_DIPLOMADO siempre es NACIONAL.");
+            throw new IllegalArgumentException("El tramite DESCUENTO_DIPLOMADO siempre es NACIONAL.");
         }
         if (tramite.getDestino() == DestinoTramite.EXTERIOR && tramite.getPaisDestino() == null) {
-            throw new IllegalArgumentException("Un trámite EXTERIOR exige el país de destino (ej. ARGENTINA).");
+            throw new IllegalArgumentException("Un tramite EXTERIOR exige el pais de destino (ej. ARGENTINA).");
         }
         if (tramite.getDestino() == DestinoTramite.NACIONAL && tramite.getPaisDestino() != null) {
-            throw new IllegalArgumentException("Un trámite NACIONAL no lleva país de destino: deje el país vacío (\"\").");
+            throw new IllegalArgumentException("Un tramite NACIONAL no lleva pais de destino: deje el pais vacio (\"\").");
         }
     }
 
     private String tabla(String titulo, List<Tramite> tramites) throws SQLException {
         if (tramites.isEmpty()) {
-            return Html.exito("No hay trámites registrados.");
+            return Html.exito("No hay tramites registrados.");
         }
         Map<Integer, String> estudiantes = usuarioDato.listar().stream()
                 .collect(Collectors.toMap(Usuario::getId, u -> u.getNombres() + " " + u.getApellidos()));
@@ -303,7 +303,7 @@ public class TramiteNegocio {
                         carreras.get(t.getCarreraId()), destino(t), t.getPrioridad(), t.getEstado(), t.getTotalFojas(),
                         formatear(t.getFechaIngreso())))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Código", "Tipo", "Solicitante", "Carrera", "Destino", "Prioridad",
+        return Html.tabla(titulo, List.of("ID", "Codigo", "Tipo", "Solicitante", "Carrera", "Destino", "Prioridad",
                 "Estado", "Fojas", "Ingreso"), filas);
     }
 
@@ -320,14 +320,14 @@ public class TramiteNegocio {
                 + " (Reg. " + solicitante.getRegistro() + ", C.I. " + solicitante.getCi() + ")");
         campos.put("Carrera", carrera == null ? null : carrera.getNombre());
         campos.put("Destino", destino(t));
-        campos.put("Institución de destino", t.getInstitucionDestino());
+        campos.put("Institucion de destino", t.getInstitucionDestino());
         campos.put("Finalidad", t.getFinalidad());
         campos.put("Prioridad", t.getPrioridad());
         campos.put("Total de fojas", t.getTotalFojas());
         campos.put("Fecha de ingreso", formatear(t.getFechaIngreso()));
         campos.put("Registrado por", registrador == null ? null : registrador.getNombres() + " " + registrador.getApellidos());
         if (t.getFechaConclusion() != null) {
-            campos.put("Fecha de conclusión", formatear(t.getFechaConclusion()));
+            campos.put("Fecha de conclusion", formatear(t.getFechaConclusion()));
         }
 
         List<TramiteDocumento> documentos = t.getTipo() == TipoTramite.LEGALIZACION
@@ -345,13 +345,13 @@ public class TramiteNegocio {
         }
         html.append(requisitoNegocio.tabla("Requisitos", requisitos));
         html.append(expediente == null ? Html.exito("Expediente: sin compilar.")
-                : Html.exito("Expediente vigente: versión " + expediente.getVersion() + ", " + expediente.getTotalFojas()
+                : Html.exito("Expediente vigente: version " + expediente.getVersion() + ", " + expediente.getTotalFojas()
                 + " fojas, SHA-256 " + expediente.getHashSha256() + "."));
         html.append(pendientes(t, documentos, requisitos, descuento, expediente));
         return html.toString();
     }
 
-    // Lo que trg_tramite_validar_estado exigirá para pasar a EN_BANDEJA_DESPACHO
+    // Lo que trg_tramite_validar_estado exigira para pasar a EN_BANDEJA_DESPACHO
     private String pendientes(Tramite t, List<TramiteDocumento> documentos, List<TramiteRequisito> requisitos,
                               SolicitudDescuento descuento, Expediente expediente) throws SQLException {
         if (!EDITABLES.contains(t.getEstado())) {
@@ -381,16 +381,16 @@ public class TramiteNegocio {
                 }
             }
         } else if (descuento == null) {
-            faltan.add("Registrar los datos del diplomado y del Avance Académico (REGDESCUENTO).");
+            faltan.add("Registrar los datos del diplomado y del Avance Academico (REGDESCUENTO).");
         } else if (descuento.getFinanciamiento() != EstadoFinanciamiento.CON_FINANCIAMIENTO) {
-            faltan.add("La solicitud está " + descuento.getFinanciamiento() + ": corresponde rechazar el descuento.");
+            faltan.add("La solicitud esta " + descuento.getFinanciamiento() + ": corresponde rechazar el descuento.");
         }
         if (expediente == null) {
             faltan.add("Compilar el expediente (COMPEXPEDIENTE).");
         }
         int observaciones = tramiteDato.contarObservacionesPendientes(t.getId());
         if (observaciones > 0) {
-            faltan.add("Subsanar " + observaciones + " observación(es) pendiente(s).");
+            faltan.add("Subsanar " + observaciones + " observacion(es) pendiente(s).");
         }
 
         if (faltan.isEmpty()) {

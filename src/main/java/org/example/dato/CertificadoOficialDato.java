@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// CU6 - RF-15 / RF-16: certificados oficiales, verificación pública y seguimiento del estudiante
+// CU6 - RF-15 / RF-16: certificados oficiales, verificacion publica y seguimiento del estudiante
 public class CertificadoOficialDato {
 
     static final String COLUMNAS = "id, tramite_id, firma_id, numero, tipo, ruta_pdfa, hash_sha256, codigo_verificacion, "
@@ -32,8 +32,8 @@ public class CertificadoOficialDato {
     }
 
     /**
-     * Número que trg_certificado asignaría (CL-/CD- + año + correlativo). Se reserva antes de generar el PDF porque
-     * el número va impreso en él; si la firma no llega a registrarse queda un salto en la numeración.
+     * Numero que trg_certificado asignaria (CL-/CD- + año + correlativo). Se reserva antes de generar el PDF porque
+     * el numero va impreso en el; si la firma no llega a registrarse queda un salto en la numeracion.
      */
     public String reservarNumero(TipoCertificado tipo) throws SQLException {
         String sql = "SELECT ? || to_char(LOCALTIMESTAMP, 'YYYY') || '-' || lpad(nextval('seq_certificado')::TEXT, 6, '0')";
@@ -48,13 +48,13 @@ public class CertificadoOficialDato {
     }
 
     /*
-     * La leyenda que fn_leyenda_firma calculará para la firma, antes de que la firma exista (va impresa en el PDF).
+     * La leyenda que fn_leyenda_firma calculara para la firma, antes de que la firma exista (va impresa en el PDF).
      * Al registrar el certificado se compara con la que calcula el trigger: si difieren no se emite.
      */
     public String leyendaPrevia(Integer firmanteId, Integer delegacionId, boolean esRemota) throws SQLException {
         String sql = "SELECT 'Firmado digitalmente por ' || u.nombres || ' ' || u.apellidos || "
                 + "CASE WHEN d.id IS NULL THEN ' en calidad de Vicerrector/a titular' "
-                + "ELSE ' en calidad de Vicerrector/a Interino/a según Resolución ' || "
+                + "ELSE ' en calidad de Vicerrector/a Interino/a segun Resolucion ' || "
                 + "CASE d.tipo_resolucion WHEN 'RECTORAL' THEN 'Rectoral' ELSE 'del ICU' END || "
                 + "' N° ' || d.nro_resolucion || ' de ' || to_char(d.fecha_resolucion, 'DD/MM/YYYY') END || "
                 + "CASE WHEN ? THEN ' (firma remota)' ELSE '' END "
@@ -101,7 +101,7 @@ public class CertificadoOficialDato {
         }
     }
 
-    /** El último certificado del trámite, vigente o anulado. */
+    /** El ultimo certificado del tramite, vigente o anulado. */
     public CertificadoOficial buscarUltimoPorTramite(Integer tramiteId) throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM certificado_oficial WHERE tramite_id = ? ORDER BY id DESC LIMIT 1";
         try (Connection conn = conexionDB.connect();
@@ -144,7 +144,7 @@ public class CertificadoOficialDato {
         }
     }
 
-    // hash NULL = solo se comprueba que exista y esté vigente
+    // hash NULL = solo se comprueba que exista y este vigente
     public VerificacionCertificado verificar(String codigo, String hash) throws SQLException {
         String sql = "SELECT resultado, numero, tipo, tramite, titular, fecha_emision, leyenda_firma "
                 + "FROM fn_verificar_certificado(?, ?)";

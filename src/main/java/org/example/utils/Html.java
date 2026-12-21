@@ -5,11 +5,11 @@ import java.util.Map;
 
 public class Html {
 
-    /** Celda que ya es HTML seguro (ej. una barra de gráfico): Html.tabla no la escapa. */
+    /** Celda que ya es HTML seguro (ej. una barra de grafico): Html.tabla no la escapa. */
     public record Crudo(String html) {
     }
 
-    /** Barra horizontal proporcional a valor/maximo (hasta 160 px), para gráficos dentro del correo. */
+    /** Barra horizontal proporcional a valor/maximo (hasta 160 px), para graficos dentro del correo. */
     public static Crudo barra(double valor, double maximo) {
         int ancho = maximo <= 0 ? 0 : (int) Math.round(160 * Math.max(0, valor) / maximo);
         return new Crudo("<div style='background:#1f4e99;height:12px;width:" + Math.max(ancho, valor > 0 ? 2 : 0)
@@ -20,7 +20,7 @@ public class Html {
         return "<p style='color:green;'>" + escapar(mensaje) + "</p>";
     }
 
-    // Mensaje de éxito seguido de un campo por renglón; se recomienda un LinkedHashMap para conservar el orden
+    // Mensaje de exito seguido de un campo por renglon; se recomienda un LinkedHashMap para conservar el orden
     public static String exito(String mensaje, Map<String, Object> campos) {
         StringBuilder html = new StringBuilder("<p style='color:green;'>").append(escapar(mensaje));
         campos.forEach((campo, valor) -> html.append("<br><b>").append(escapar(campo)).append(":</b> ")
@@ -32,7 +32,7 @@ public class Html {
         return "<p style='color:red;'><b>Error:</b> " + escapar(mensaje) + "</p>";
     }
 
-    // Las celdas se escapan aquí; un valor null se muestra vacío
+    // Las celdas se escapan aqui; un valor null se muestra vacio
     public static String tabla(String titulo, List<String> cabeceras, List<List<Object>> filas) {
         StringBuilder html = new StringBuilder();
         html.append("<h3>").append(escapar(titulo)).append("</h3>");

@@ -14,7 +14,7 @@ import java.util.List;
 
 /*
  * CU8 - RF-18: reportes sobre las vistas v_rep_* y fn_indicadores_gestion. Cada consulta es una constante de esta
- * clase (nunca texto del usuario); el rango de fechas se pasa como parámetro.
+ * clase (nunca texto del usuario); el rango de fechas se pasa como parametro.
  */
 public class ReporteDato {
 

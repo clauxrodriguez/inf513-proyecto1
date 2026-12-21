@@ -7,7 +7,7 @@ import org.example.dato.enums.EstadoTramite;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-// RF-17: permanencia del trámite en cada estado (fecha_fin NULL = fase en curso)
+// RF-17: permanencia del tramite en cada estado (fecha_fin NULL = fase en curso)
 @Setter
 @Getter
 public class TiempoFase {

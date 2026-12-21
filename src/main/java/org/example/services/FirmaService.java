@@ -46,7 +46,7 @@ import java.util.Map;
 
 /**
  * RF-13 / RF-14: firma digital PAdES (ETSI.CAdES.detached) de los expedientes con el certificado PKCS#12 de la
- * autoridad. El .p12 queda en el servidor y solo se abre con el PIN que la autoridad envía al firmar, así puede
+ * autoridad. El .p12 queda en el servidor y solo se abre con el PIN que la autoridad envia al firmar, asi puede
  * firmar desde cualquier lugar (firma remota) sin que el sistema conozca su clave.
  */
 public class FirmaService {
@@ -85,7 +85,7 @@ public class FirmaService {
             throw new IllegalArgumentException("El certificado .p12 no contiene una clave privada de firma.");
         } catch (IOException e) {
             throw new IllegalArgumentException("No se pudo abrir el certificado .p12: el PIN es incorrecto o el "
-                    + "archivo está dañado.");
+                    + "archivo esta dañado.");
         } catch (GeneralSecurityException e) {
             throw new IllegalArgumentException("No se pudo leer el certificado .p12: " + e.getMessage());
         } finally {
@@ -111,7 +111,7 @@ public class FirmaService {
                 cms[0] = generarCms(contenido.readAllBytes(), credencial);
                 return cms[0];
             }, opciones);
-            // PDF/A exige que las anotaciones (el campo de firma) tengan la marca de impresión
+            // PDF/A exige que las anotaciones (el campo de firma) tengan la marca de impresion
             for (PDSignatureField campo : documento.getSignatureFields()) {
                 for (PDAnnotationWidget widget : campo.getWidgets()) {
                     widget.setPrinted(true);

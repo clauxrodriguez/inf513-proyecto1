@@ -55,7 +55,7 @@ public class PopService implements AutoCloseable {
 
     public void connect() throws IOException {
         conexion = new Socket(servidor, puerto);
-        // Usar ISO-8859-1 para leer los bytes tal cual del socket (evita pérdida de datos)
+        // Usar ISO-8859-1 para leer los bytes tal cual del socket (evita perdida de datos)
         entrada = new BufferedReader(new InputStreamReader(conexion.getInputStream(), StandardCharsets.ISO_8859_1));
         salida = new BufferedWriter(new OutputStreamWriter(conexion.getOutputStream(), StandardCharsets.ISO_8859_1));
         System.out.println("S: " + entrada.readLine());
@@ -63,7 +63,7 @@ public class PopService implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        // Cerrar el socket cierra también sus flujos de entrada y salida
+        // Cerrar el socket cierra tambien sus flujos de entrada y salida
         if (conexion != null && !conexion.isClosed()) {
             conexion.close();
         }
@@ -87,7 +87,7 @@ public class PopService implements AutoCloseable {
         String line = comando("STAT");
         if (line != null && line.startsWith("+OK")) {
             String[] parts = line.split(" ");
-            if (parts.length > 1) return parts[1]; // Devuelve el número de mensajes
+            if (parts.length > 1) return parts[1]; // Devuelve el numero de mensajes
         }
         return "0";
     }
@@ -103,7 +103,7 @@ public class PopService implements AutoCloseable {
             System.out.println("[DEBUG] Asunto decodificado: " + decoded);
             return decoded;
         } catch (UnsupportedEncodingException e) {
-            // Si falla la decodificación, devolver el subject tal cual
+            // Si falla la decodificacion, devolver el subject tal cual
             System.out.println("[WARN] No se pudo decodificar Subject MIME: " + e.getMessage());
             return subject;
         }
@@ -111,9 +111,9 @@ public class PopService implements AutoCloseable {
 
     public String getSender(String mailIndex) throws IOException {
         String from = buscarCabecera(getHeaders(mailIndex), "from:");
-        if (from == null) return ""; // No se encontró remitente
+        if (from == null) return ""; // No se encontro remitente
 
-        // Extraemos la dirección de correo entre < y > si existe
+        // Extraemos la direccion de correo entre < y > si existe
         int inicio = from.indexOf('<');
         int fin = from.indexOf('>', inicio + 1);
         return (inicio >= 0 && fin > inicio) ? from.substring(inicio + 1, fin) : from;
@@ -129,7 +129,7 @@ public class PopService implements AutoCloseable {
         if (lastLine.contains(" ")) {
             return lastLine.split(" ")[0].trim();
         }
-        System.out.println("[POP-SERVICE] Formato inesperado en la última línea recibida: " + lastLine);
+        System.out.println("[POP-SERVICE] Formato inesperado en la ultima linea recibida: " + lastLine);
         return null;
     }
 
@@ -140,7 +140,7 @@ public class PopService implements AutoCloseable {
 
     /**
      * Descarga el correo completo (RETR) y devuelve sus archivos adjuntos (RF-05).
-     * El correo se lee en ISO-8859-1, que conserva cada byte, así que el mensaje MIME se reconstruye sin pérdida.
+     * El correo se lee en ISO-8859-1, que conserva cada byte, asi que el mensaje MIME se reconstruye sin perdida.
      */
     public List<Adjunto> getAdjuntos(String mailIndex) throws IOException {
         String crudo = getMail(mailIndex);
@@ -184,7 +184,7 @@ public class PopService implements AutoCloseable {
 
         int beginIndex = email.indexOf("Subject: ");
         if (beginIndex == -1) {
-            System.out.println("[ERROR] No se encontró 'Subject: ' en el email.");
+            System.out.println("[ERROR] No se encontro 'Subject: ' en el email.");
             return null;
         }
         beginIndex += "Subject: ".length();
@@ -193,18 +193,18 @@ public class PopService implements AutoCloseable {
 
         int endIndex = email.indexOf('\n', beginIndex);
         if (endIndex == -1) {
-            System.out.println("[ERROR] No se encontró el final del campo 'Subject'");
+            System.out.println("[ERROR] No se encontro el final del campo 'Subject'");
             return null;
         }
 
         String subject = email.substring(beginIndex, endIndex).trim();
-        System.out.println("[DEBUG] Asunto extraído: " + subject);
+        System.out.println("[DEBUG] Asunto extraido: " + subject);
         return subject;
     }
 
     // ---------------------------------------------------------------- helpers
 
-    /** Envía un comando POP3 y devuelve (y muestra) la respuesta de una línea. */
+    /** Envia un comando POP3 y devuelve (y muestra) la respuesta de una linea. */
     private String comando(String cmd) throws IOException {
         return comando(cmd, cmd);
     }
@@ -224,7 +224,7 @@ public class PopService implements AutoCloseable {
 
     private static String leerLinea(BufferedReader in) throws IOException {
         String line = in.readLine();
-        if (line == null) throw new IOException("S: Server cerró la conexión inesperadamente.");
+        if (line == null) throw new IOException("S: Server cerro la conexion inesperadamente.");
         return line;
     }
 
@@ -238,8 +238,8 @@ public class PopService implements AutoCloseable {
     }
 
     /**
-     * Devuelve el valor de la cabecera indicada (sin distinguir mayúsculas), uniendo
-     * las líneas de continuación que empiezan con espacio o tab. Null si no existe.
+     * Devuelve el valor de la cabecera indicada (sin distinguir mayusculas), uniendo
+     * las lineas de continuacion que empiezan con espacio o tab. Null si no existe.
      */
     private static String buscarCabecera(String mail, String nombre) {
         StringBuilder valor = null;
@@ -259,7 +259,7 @@ public class PopService implements AutoCloseable {
     }
 
     /**
-     * Decodifica palabras MIME (RFC 2047). El texto se leyó como ISO-8859-1, así que
+     * Decodifica palabras MIME (RFC 2047). El texto se leyo como ISO-8859-1, asi que
      * los bytes de cada palabra se reconstruyen y se decodifican con su charset.
      * Las palabras contiguas con el mismo charset se unen antes de decodificar para
      * no romper caracteres multibyte partidos entre dos palabras.
@@ -301,7 +301,7 @@ public class PopService implements AutoCloseable {
         }
     }
 
-    /** Codificación "Q": '_' es espacio y =XX es un byte en hexadecimal. */
+    /** Codificacion "Q": '_' es espacio y =XX es un byte en hexadecimal. */
     private static byte[] decodeQ(String texto) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         for (int i = 0; i < texto.length(); i++) {

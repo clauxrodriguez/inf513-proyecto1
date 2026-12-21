@@ -64,12 +64,12 @@ public class DelegacionAutoridadNegocio {
     public String buscar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "BUSDELEGACION[id]");
         DelegacionAutoridad delegacion = obtener(Parametros.parsearId(parametros.getFirst()));
-        return tabla("Delegación encontrada", List.of(delegacion));
+        return tabla("Delegacion encontrada", List.of(delegacion));
     }
 
     // REGDELEGACION[titular_id,suplente_id,"nro_resolucion","fecha_resolucion","motivo","detalle_motivo",
     //               "justificacion_prelacion","fecha_inicio","fecha_fin"]
-    // registrado_por = el usuario que envía el comando (Sesion)
+    // registrado_por = el usuario que envia el comando (Sesion)
     public String registrar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 9, FORMATO_REGISTRAR);
         DelegacionAutoridad delegacion = registrar(
@@ -94,21 +94,21 @@ public class DelegacionAutoridadNegocio {
     public String revocar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "REVDELEGACION[id]");
         DelegacionAutoridad delegacion = cambiarEstado(Parametros.parsearId(parametros.getFirst()), EstadoDelegacion.REVOCADA);
-        return tabla("Delegación revocada correctamente", List.of(delegacion));
+        return tabla("Delegacion revocada correctamente", List.of(delegacion));
     }
 
     // FINDELEGACION[id]
     public String finalizar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "FINDELEGACION[id]");
         DelegacionAutoridad delegacion = cambiarEstado(Parametros.parsearId(parametros.getFirst()), EstadoDelegacion.FINALIZADA);
-        return tabla("Delegación finalizada correctamente", List.of(delegacion));
+        return tabla("Delegacion finalizada correctamente", List.of(delegacion));
     }
 
     // AUTVIGENTE[]
     public String autoridadVigente(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 0, "AUTVIGENTE[]");
         Usuario autoridad = autoridadVigente();
-        String tipo = autoridad.getRol() == RolUsuario.VICERRECTOR ? "Titular" : "Suplente (por delegación)";
+        String tipo = autoridad.getRol() == RolUsuario.VICERRECTOR ? "Titular" : "Suplente (por delegacion)";
         return Html.tabla("Autoridad vigente al " + LocalDate.now(),
                 List.of("ID", "Nombre", "CI", "Email", "Cargo", "Tipo"),
                 List.of(Arrays.asList(autoridad.getId(), nombreCompleto(autoridad), autoridad.getCi(),
@@ -120,9 +120,9 @@ public class DelegacionAutoridadNegocio {
         campos.put("ID", d.getId());
         campos.put("Titular", nombreCompleto(usuarioDato.buscarPorId(d.getTitularId())));
         campos.put("Suplente", nombreCompleto(usuarioDato.buscarPorId(d.getSuplenteId())));
-        campos.put("Resolución", d.getNroResolucion());
+        campos.put("Resolucion", d.getNroResolucion());
         campos.put("Periodo", d.getFechaInicio() + " a " + d.getFechaFin());
-        return Html.exito("Delegación " + accion + " correctamente.", campos);
+        return Html.exito("Delegacion " + accion + " correctamente.", campos);
     }
 
     private String tabla(String titulo, List<DelegacionAutoridad> delegaciones) throws SQLException {
@@ -146,8 +146,8 @@ public class DelegacionAutoridadNegocio {
                         d.getEstado(),
                         d.getRegistradoPor() == null ? null : nombres.get(d.getRegistradoPor())))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Titular", "Suplente", "Nro. Resolución", "Fecha Resolución",
-                "Motivo", "Detalle", "Justificación prelación", "Inicio", "Fin", "Estado", "Registrado por"), filas);
+        return Html.tabla(titulo, List.of("ID", "Titular", "Suplente", "Nro. Resolucion", "Fecha Resolucion",
+                "Motivo", "Detalle", "Justificacion prelacion", "Inicio", "Fin", "Estado", "Registrado por"), filas);
     }
 
     // ===================== OPERACIONES =====================
@@ -177,8 +177,8 @@ public class DelegacionAutoridadNegocio {
         DelegacionAutoridad actual = obtener(id);
         validarActiva(actual);
         if (delegacionDato.tieneFirmas(id)) {
-            throw new IllegalStateException("No se puede modificar la delegación: el suplente ya firmó trámites con ella. "
-                    + "Revóquela y registre una nueva.");
+            throw new IllegalStateException("No se puede modificar la delegacion: el suplente ya firmo tramites con ella. "
+                    + "Revoquela y registre una nueva.");
         }
         DelegacionAutoridad delegacion = construir(titularId, suplenteId, nroResolucion, fechaResolucion, motivo,
                 detalleMotivo, justificacionPrelacion, fechaInicio, fechaFin);
@@ -192,7 +192,7 @@ public class DelegacionAutoridadNegocio {
         return delegacion;
     }
 
-    // Solo una delegación ACTIVA puede pasar a REVOCADA o FINALIZADA
+    // Solo una delegacion ACTIVA puede pasar a REVOCADA o FINALIZADA
     public DelegacionAutoridad cambiarEstado(Integer id, EstadoDelegacion estado) throws SQLException {
         DelegacionAutoridad delegacion = obtener(id);
         validarActiva(delegacion);
@@ -203,12 +203,12 @@ public class DelegacionAutoridadNegocio {
 
     public DelegacionAutoridad obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id de la delegación debe ser un número positivo.");
+            throw new IllegalArgumentException("El id de la delegacion debe ser un numero positivo.");
         }
         delegacionDato.finalizarVencidas();
         DelegacionAutoridad delegacion = delegacionDato.buscarPorId(id);
         if (delegacion == null) {
-            throw new IllegalArgumentException("No existe una delegación con id " + id + ".");
+            throw new IllegalArgumentException("No existe una delegacion con id " + id + ".");
         }
         return delegacion;
     }
@@ -228,7 +228,7 @@ public class DelegacionAutoridadNegocio {
         delegacionDato.finalizarVencidas();
         Integer id = delegacionDato.autoridadVigente();
         if (id == null) {
-            throw new IllegalStateException("No hay autoridad vigente: no existe un Vicerrector activo ni una delegación vigente.");
+            throw new IllegalStateException("No hay autoridad vigente: no existe un Vicerrector activo ni una delegacion vigente.");
         }
         return usuarioDato.buscarPorId(id);
     }
@@ -241,11 +241,11 @@ public class DelegacionAutoridadNegocio {
         DelegacionAutoridad delegacion = new DelegacionAutoridad();
         delegacion.setTitularId(titularId);
         delegacion.setSuplenteId(suplenteId);
-        delegacion.setNroResolucion(requerido(nroResolucion, "nro. de resolución", MAX_NRO_RESOLUCION));
-        delegacion.setFechaResolucion(parsearFecha(fechaResolucion, "fecha de resolución"));
+        delegacion.setNroResolucion(requerido(nroResolucion, "nro. de resolucion", MAX_NRO_RESOLUCION));
+        delegacion.setFechaResolucion(parsearFecha(fechaResolucion, "fecha de resolucion"));
         delegacion.setMotivo(parsearEnum(MotivoDelegacion.class, motivo, "motivo"));
         delegacion.setDetalleMotivo(opcional(detalleMotivo, "detalle del motivo", MAX_DETALLE_MOTIVO));
-        delegacion.setJustificacionPrelacion(opcional(justificacionPrelacion, "justificación de prelación",
+        delegacion.setJustificacionPrelacion(opcional(justificacionPrelacion, "justificacion de prelacion",
                 MAX_JUSTIFICACION));
         delegacion.setFechaInicio(parsearFecha(fechaInicio, "fecha de inicio"));
         delegacion.setFechaFin(parsearFecha(fechaFin, "fecha de fin"));
@@ -260,7 +260,7 @@ public class DelegacionAutoridadNegocio {
             throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio.");
         }
         if (delegacion.getFechaResolucion().isAfter(delegacion.getFechaInicio())) {
-            throw new IllegalArgumentException("La fecha de resolución no puede ser posterior a la fecha de inicio.");
+            throw new IllegalArgumentException("La fecha de resolucion no puede ser posterior a la fecha de inicio.");
         }
         return delegacion;
     }
@@ -271,18 +271,18 @@ public class DelegacionAutoridadNegocio {
             throw new IllegalArgumentException("El titular debe tener el rol VICERRECTOR.");
         }
         Usuario suplente = buscarUsuario(delegacion.getSuplenteId(), "suplente");
-        // Estatuto Orgánico: la suplencia del Vicerrector recae en un Decano
+        // Estatuto Organico: la suplencia del Vicerrector recae en un Decano
         if (suplente.getCargo() != CargoInstitucional.DECANO || !suplente.isActivo()) {
             throw new IllegalArgumentException("El suplente debe ser un usuario activo con cargo DECANO.");
         }
-        // Art. 46: asume el Decano de la facultad más antigua; si está impedido, el siguiente en la cadena,
-        // registrando por qué se saltan los de mayor prelación
+        // Art. 46: asume el Decano de la facultad mas antigua; si esta impedido, el siguiente en la cadena,
+        // registrando por que se saltan los de mayor prelacion
         Integer esperado = usuarioDato.buscarIdSuplenteEstatutario();
         if (!suplente.getId().equals(esperado) && delegacion.getJustificacionPrelacion() == null) {
             Usuario decano = usuarioDato.buscarPorId(esperado);
-            throw new IllegalArgumentException("Por orden de prelación de facultades corresponde como suplente "
-                    + nombreCompleto(decano) + " (id " + esperado + "). Si está impedido, ausente o renunció, "
-                    + "indique la justificación de prelación.");
+            throw new IllegalArgumentException("Por orden de prelacion de facultades corresponde como suplente "
+                    + nombreCompleto(decano) + " (id " + esperado + "). Si esta impedido, ausente o renuncio, "
+                    + "indique la justificacion de prelacion.");
         }
     }
 
@@ -304,22 +304,22 @@ public class DelegacionAutoridadNegocio {
             throw new IllegalArgumentException("No existe el usuario " + descripcion + " con id " + id + ".");
         }
         if (!usuario.isActivo()) {
-            throw new IllegalArgumentException("El usuario " + descripcion + " (id " + id + ") está inactivo.");
+            throw new IllegalArgumentException("El usuario " + descripcion + " (id " + id + ") esta inactivo.");
         }
         return usuario;
     }
 
-    // fn_autoridad_vigente toma una sola delegación por fecha, por eso no se permiten rangos cruzados
+    // fn_autoridad_vigente toma una sola delegacion por fecha, por eso no se permiten rangos cruzados
     private void validarSinSolapamiento(DelegacionAutoridad delegacion, Integer idActual) throws SQLException {
         if (delegacionDato.existeSolapamiento(delegacion.getFechaInicio(), delegacion.getFechaFin(), idActual)) {
-            throw new IllegalStateException("Ya existe una delegación ACTIVA que se cruza con el periodo "
+            throw new IllegalStateException("Ya existe una delegacion ACTIVA que se cruza con el periodo "
                     + delegacion.getFechaInicio() + " a " + delegacion.getFechaFin() + ".");
         }
     }
 
     private void validarActiva(DelegacionAutoridad delegacion) {
         if (delegacion.getEstado() != EstadoDelegacion.ACTIVA) {
-            throw new IllegalStateException("La delegación " + delegacion.getId() + " ya se encuentra "
+            throw new IllegalStateException("La delegacion " + delegacion.getId() + " ya se encuentra "
                     + delegacion.getEstado() + ".");
         }
     }
@@ -338,7 +338,7 @@ public class DelegacionAutoridadNegocio {
         try {
             return Enum.valueOf(tipo, limpio);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Valor de " + campo + " inválido: '" + limpio + "'. Valores permitidos: "
+            throw new IllegalArgumentException("Valor de " + campo + " invalido: '" + limpio + "'. Valores permitidos: "
                     + Arrays.toString(tipo.getEnumConstants()) + ".");
         }
     }

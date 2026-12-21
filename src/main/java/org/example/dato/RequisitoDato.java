@@ -100,7 +100,7 @@ public class RequisitoDato {
         }
     }
 
-    // Ya asignado a algún trámite: no se puede eliminar sin romper su historial de verificación
+    // Ya asignado a algun tramite: no se puede eliminar sin romper su historial de verificacion
     public boolean tieneReferencias(Integer id) throws SQLException {
         String sql = "SELECT EXISTS (SELECT 1 FROM tramite_requisito WHERE requisito_id = ?)";
         try (Connection conn = conexionDB.connect();

@@ -16,31 +16,31 @@ import static org.example.dato.enums.RolUsuario.SUPLENTE;
 import static org.example.dato.enums.RolUsuario.VICERRECTOR;
 
 /**
- * RF-01: qué roles pueden ejecutar cada comando.
- * Un comando que no figura aquí no se ejecuta para nadie (Route responde "no reconocido" si tampoco existe).
+ * RF-01: que roles pueden ejecutar cada comando.
+ * Un comando que no figura aqui no se ejecuta para nadie (Route responde "no reconocido" si tampoco existe).
  */
 public final class Permisos {
 
     // Comandos que no exigen estar registrado
-    // RF-15 / RF-16: verificación de certificados y seguimiento del estudiante son públicos
+    // RF-15 / RF-16: verificacion de certificados y seguimiento del estudiante son publicos
     private static final Set<String> PUBLICOS = Set.of("HELP", "VERIFICARCERT", "SEGUIMIENTO");
 
     private static final Set<RolUsuario> TODOS = EnumSet.allOf(RolUsuario.class);
     private static final Set<RolUsuario> SOLO_ADMIN = EnumSet.of(ADMINISTRADOR);
-    // Personal del área: consulta los catálogos y datos de gestión
+    // Personal del area: consulta los catalogos y datos de gestion
     private static final Set<RolUsuario> PERSONAL = EnumSet.of(ADMINISTRADOR, VICERRECTOR, RECTORADO, RECEPCION);
-    // Mantenimiento de los catálogos del área de Legalizaciones
+    // Mantenimiento de los catalogos del area de Legalizaciones
     private static final Set<RolUsuario> CATALOGO = EnumSet.of(ADMINISTRADOR, RECEPCION);
-    // ESTTRAMITE y observaciones: también la autoridad vigente, que puede ser el Decano suplente (rol SUPLENTE);
-    // el negocio verifica que sea la autoridad vigente y que el trámite esté en la bandeja de despacho
+    // ESTTRAMITE y observaciones: tambien la autoridad vigente, que puede ser el Decano suplente (rol SUPLENTE);
+    // el negocio verifica que sea la autoridad vigente y que el tramite este en la bandeja de despacho
     private static final Set<RolUsuario> FLUJO = EnumSet.of(RECEPCION, VICERRECTOR, RECTORADO, SUPLENTE);
-    // Recepción y procesamiento de trámites (Flujos A y B)
+    // Recepcion y procesamiento de tramites (Flujos A y B)
     private static final Set<RolUsuario> OPERADOR = EnumSet.of(RECEPCION);
     // CU5: bandeja y legajos para el personal y la autoridad vigente (un Decano suplente tiene rol SUPLENTE;
     // el negocio comprueba que sea la autoridad vigente)
     private static final Set<RolUsuario> DESPACHO = EnumSet.of(ADMINISTRADOR, VICERRECTOR, RECTORADO, RECEPCION,
             SUPLENTE);
-    // Firman el Vicerrector/a o el Decano suplente; el negocio y trg_lote_validar verifican la delegación
+    // Firman el Vicerrector/a o el Decano suplente; el negocio y trg_lote_validar verifican la delegacion
     private static final Set<RolUsuario> FIRMANTES = EnumSet.of(VICERRECTOR, SUPLENTE);
 
     private static final Map<String, Set<RolUsuario>> ROLES = new HashMap<>();
@@ -55,31 +55,31 @@ public final class Permisos {
         permitir(PERSONAL, "LISFACULTAD", "BUSFACULTAD", "LISCARRERA", "BUSCARRERA");
         permitir(SOLO_ADMIN, "REGFACULTAD", "MODFACULTAD", "DELFACULTAD", "REGCARRERA", "MODCARRERA", "DELCARRERA");
 
-        // CU2 - Delegación: la registra el Administrador con la Resolución Rectoral o del ICU (Anexo, punto 4)
+        // CU2 - Delegacion: la registra el Administrador con la Resolucion Rectoral o del ICU (Anexo, punto 4)
         permitir(PERSONAL, "LISDELEGACION", "BUSDELEGACION", "AUTVIGENTE");
         permitir(SOLO_ADMIN, "REGDELEGACION", "MODDELEGACION", "REVDELEGACION", "FINDELEGACION");
 
-        // CU3 / CU4 - Catálogos
+        // CU3 / CU4 - Catalogos
         permitir(PERSONAL, "LISUNIDADORIGEN", "BUSUNIDADORIGEN", "LISCATDOCUMENTO", "BUSCATDOCUMENTO",
                 "LISFIRMAPREC", "LISREQUISITO", "BUSREQUISITO", "LISFLUJOPASO", "BUSFLUJOPASO");
         permitir(CATALOGO, "REGUNIDADORIGEN", "REGCATDOCUMENTO", "MODCATDOCUMENTO", "ESTCATDOCUMENTO",
                 "DELCATDOCUMENTO", "REGFIRMAPREC", "MODFIRMAPREC", "DELFIRMAPREC", "REGREQUISITO", "MODREQUISITO",
                 "DELREQUISITO", "REGFLUJOPASO", "MODFLUJOPASO", "DELFLUJOPASO");
 
-        // CU3 - Trámites, documentos, requisitos, descuento y expediente
+        // CU3 - Tramites, documentos, requisitos, descuento y expediente
         permitir(PERSONAL, "LISTRAMITE", "BUSTRAMITE", "LISDOCTRAMITE", "LISREQTRAMITE", "LISEXPEDIENTE");
         permitir(OPERADOR, "REGTRAMITE", "MODTRAMITE", "REGDOCTRAMITE", "MODDOCTRAMITE", "PDFDOCTRAMITE",
                 "VALDOCTRAMITE", "FIRDOCTRAMITE", "DELDOCTRAMITE", "VERREQTRAMITE", "REGDESCUENTO", "MODDESCUENTO",
                 "REPDESCUENTO", "ENTDESCUENTO", "COMPEXPEDIENTE");
 
-        // CU4 - Estados, observaciones, guía procesal y bitácora
+        // CU4 - Estados, observaciones, guia procesal y bitacora
         permitir(FLUJO, "ESTTRAMITE", "REGOBSERVACION", "ANUOBSERVACION");
         permitir(OPERADOR, "SUBOBSERVACION");
         permitir(PERSONAL, "LISOBSERVACION", "FLUJOTRAMITE", "BITACORA");
         permitir(TODOS, "GUIAPROCESAL");
         permitir(EnumSet.of(ADMINISTRADOR, VICERRECTOR), "VERBITACORA");
 
-        // CU5 - Despacho, previsualización y firma digital
+        // CU5 - Despacho, previsualizacion y firma digital
         permitir(DESPACHO, "BANDEJA", "VERLEGAJO");
         permitir(FIRMANTES, "FIRMARLOTE", "REGCERTDIGITAL");
         permitir(PERSONAL, "LISFIRMA", "LISLOTE");
@@ -89,17 +89,17 @@ public final class Permisos {
         // CU6 - Certificado oficial: el estudiante descarga solo los suyos (ver CertificadoOficialNegocio)
         permitir(EnumSet.of(ADMINISTRADOR, VICERRECTOR, RECTORADO, RECEPCION, RolUsuario.ESTUDIANTE), "VERCERT");
         permitir(PERSONAL, "LISCERT");
-        // Anulación definitiva: la autoridad titular o el Administrador
+        // Anulacion definitiva: la autoridad titular o el Administrador
         permitir(EnumSet.of(ADMINISTRADOR, VICERRECTOR), "ANULCERT");
 
-        // CU7 - SLA: consulta el personal; atiende las alertas Recepción; el plazo lo fija el Administrador.
+        // CU7 - SLA: consulta el personal; atiende las alertas Recepcion; el plazo lo fija el Administrador.
         // Notificaciones: cada usuario las suyas
         permitir(PERSONAL, "SEMAFORO", "TIEMPOSTRAMITE", "LISALERTA", "LISSLA");
         permitir(EnumSet.of(ADMINISTRADOR, RECEPCION), "ATENDERALERTA", "GENALERTAS");
         permitir(SOLO_ADMIN, "MODSLA");
         permitir(TODOS, "LISNOTIFICACION", "LEERNOTIFICACION");
 
-        // CU8 - Reportes e indicadores de gestión: personal del área
+        // CU8 - Reportes e indicadores de gestion: personal del area
         permitir(PERSONAL, "REPTRAMITES", "REPCARRERA", "REPTIEMPOS", "REPVALORADOS", "REPDESCUENTOS",
                 "REPOBSERVACIONES", "INDICADORES");
     }
@@ -117,7 +117,7 @@ public final class Permisos {
         return PUBLICOS.contains(comando);
     }
 
-    /** Roles que pueden ejecutar el comando (vacío si es público o no existe). */
+    /** Roles que pueden ejecutar el comando (vacio si es publico o no existe). */
     public static Set<RolUsuario> roles(String comando) {
         Set<RolUsuario> roles = ROLES.get(comando);
         return roles == null ? Set.of() : java.util.Collections.unmodifiableSet(EnumSet.copyOf(roles));
@@ -127,7 +127,7 @@ public final class Permisos {
         return esPublico(comando) || ROLES.containsKey(comando);
     }
 
-    /** Lanza IllegalStateException si el usuario no puede ejecutar el comando con esos parámetros. */
+    /** Lanza IllegalStateException si el usuario no puede ejecutar el comando con esos parametros. */
     public static void validar(Usuario usuario, String comando, LinkedList<String> parametros) {
         if (esPublico(comando)) {
             return;

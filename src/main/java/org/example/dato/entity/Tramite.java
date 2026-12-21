@@ -18,13 +18,14 @@ public class Tramite {
     private TipoTramite tipo;
     private Integer solicitanteId;
     private Integer carreraId;
+    private Integer slaConfigId;
     private DestinoTramite destino;
     private String paisDestino;            // RF-03: obligatorio si es EXTERIOR
     private String institucionDestino;
     private String finalidad;
     private PrioridadTramite prioridad;
     private EstadoTramite estado;
-    private int totalFojas;                // trigger: suma de páginas de los documentos no rechazados
+    private int totalFojas;                // trigger: suma de paginas de los documentos no rechazados
     private Integer registradoPor;
     private LocalDateTime fechaIngreso;
     private LocalDateTime fechaConclusion;

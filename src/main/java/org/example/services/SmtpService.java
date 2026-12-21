@@ -50,7 +50,7 @@ public class SmtpService implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        // Cerrar el socket cierra también sus flujos de entrada y salida
+        // Cerrar el socket cierra tambien sus flujos de entrada y salida
         if (conexion != null && !conexion.isClosed()) {
             conexion.close();
         }
@@ -92,7 +92,7 @@ public class SmtpService implements AutoCloseable {
     }
 
     /**
-     * Envía un correo MIME con múltiples imágenes incrustadas por CID.
+     * Envia un correo MIME con multiples imagenes incrustadas por CID.
      * @param cidToPaths Mapa de CID → ruta absoluta del archivo PNG
      */
     public void sendMimeMailMultiple(String to, String subject, String htmlBody,
@@ -137,24 +137,24 @@ public class SmtpService implements AutoCloseable {
         enviar(to, sb.toString(), "C: [Enviando MIME con " + adjuntos.size() + " adjunto(s)...]");
     }
 
-    /** Envía un comando SMTP y muestra la respuesta del servidor. */
+    /** Envia un comando SMTP y muestra la respuesta del servidor. */
     private void comando(String cmd) throws IOException {
         System.out.println("C: " + cmd);
         escribir(cmd + SALTO);
         leerRespuesta();
     }
 
-    /** Lee la respuesta completa del servidor (las líneas "250-..." continúan hasta "250 ..."). */
+    /** Lee la respuesta completa del servidor (las lineas "250-..." continuan hasta "250 ..."). */
     private void leerRespuesta() throws IOException {
         String linea;
         do {
             linea = entrada.readLine();
-            if (linea == null) throw new IOException("El servidor SMTP cerró la conexión");
+            if (linea == null) throw new IOException("El servidor SMTP cerro la conexion");
             System.out.println("S: " + linea);
         } while (linea.length() > 3 && linea.charAt(3) == '-');
     }
 
-    /** Transacción completa: MAIL FROM, RCPT TO, DATA, mensaje y punto final. */
+    /** Transaccion completa: MAIL FROM, RCPT TO, DATA, mensaje y punto final. */
     private void enviar(String to, String mensaje, String log) throws IOException {
         comando("MAIL FROM: <" + emisor + ">");
         comando("RCPT TO: <" + to + ">");
@@ -185,8 +185,8 @@ public class SmtpService implements AutoCloseable {
     }
 
     /*
-     * Cuerpo HTML en base64 con líneas de 76 caracteres. El HTML de las respuestas va en una sola línea larga y
-     * SMTP admite como máximo 998 caracteres por línea: el servidor la cortaba insertando "!" en cualquier punto,
+     * Cuerpo HTML en base64 con lineas de 76 caracteres. El HTML de las respuestas va en una sola linea larga y
+     * SMTP admite como maximo 998 caracteres por linea: el servidor la cortaba insertando "!" en cualquier punto,
      * a veces dentro de una etiqueta, y las tablas (ej. HELP) llegaban descuadradas.
      */
     private static String parteHtml(String html) {
@@ -207,8 +207,8 @@ public class SmtpService implements AutoCloseable {
     }
 
     /**
-     * Normaliza los saltos de línea a CRLF y duplica el punto inicial de cada
-     * línea (RFC 5321 §4.5.2) para que el contenido no corte la sección DATA.
+     * Normaliza los saltos de linea a CRLF y duplica el punto inicial de cada
+     * linea (RFC 5321 §4.5.2) para que el contenido no corte la seccion DATA.
      */
     private static String dotStuffing(String mensaje) {
         String normalizado = mensaje.replace("\r\n", "\n").replace("\r", "\n").replace("\n", SALTO);

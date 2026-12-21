@@ -44,7 +44,7 @@ public class GuiaProcesalDato {
         }
     }
 
-    // Pasos del trámite con su marca de completado según el estado actual
+    // Pasos del tramite con su marca de completado segun el estado actual
     public List<PasoGuia> flujoTramite(String codigo) throws SQLException {
         String sql = "SELECT orden, unidad, paso, firma_requerida, sello_requerido, completado "
                 + "FROM v_tramite_flujo WHERE codigo = ? ORDER BY orden";
@@ -63,7 +63,7 @@ public class GuiaProcesalDato {
         }
     }
 
-    // Origen y cadena de firmas de los documentos vigentes (no rechazados) de un trámite
+    // Origen y cadena de firmas de los documentos vigentes (no rechazados) de un tramite
     public List<RutaDocumento> rutaDocumentosTramite(Integer tramiteId) throws SQLException {
         String sql = "SELECT v.* FROM v_ruta_documento v WHERE v.documento_codigo IN ("
                 + "SELECT cd.codigo FROM tramite_documento td JOIN catalogo_documento cd ON cd.id = td.catalogo_documento_id "

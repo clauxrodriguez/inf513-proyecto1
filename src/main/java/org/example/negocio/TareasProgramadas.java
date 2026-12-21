@@ -10,9 +10,9 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /*
- * CU7: tareas que Main ejecuta en cada ciclo de revisión de correos.
+ * CU7: tareas que Main ejecuta en cada ciclo de revision de correos.
  * - Cada sla.intervalo.minutos: finaliza las delegaciones vencidas (CU2) y genera las alertas SLA (RF-17).
- * - Siempre: envía por correo las notificaciones pendientes (RF-19), si notificaciones.correo=true.
+ * - Siempre: envia por correo las notificaciones pendientes (RF-19), si notificaciones.correo=true.
  * Un error en una tarea se informa en consola y no detiene el servicio.
  */
 public class TareasProgramadas {
@@ -52,14 +52,14 @@ public class TareasProgramadas {
                     System.out.println("Alertas SLA nuevas: " + alertas);
                 }
             } catch (Exception e) {
-                System.out.println("Error en la revisión SLA / delegaciones: " + e.getMessage());
+                System.out.println("Error en la revision SLA / delegaciones: " + e.getMessage());
             }
         }
         if (enviarCorreos) {
             try {
                 notificacionNegocio.despacharPendientes(new SmtpService());
             } catch (Exception e) {
-                System.out.println("Error al enviar notificaciones (se reintentará): " + e.getMessage());
+                System.out.println("Error al enviar notificaciones (se reintentara): " + e.getMessage());
             }
         }
     }

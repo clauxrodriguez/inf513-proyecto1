@@ -49,7 +49,7 @@ public class CatalogoDocumentoNegocio {
             return tabla("Documentos legalizables vigentes", listarActivos());
         }
         Parametros.validarCantidad(parametros, 0, "LISCATDOCUMENTO[]  o  LISCATDOCUMENTO[\"activos\"]");
-        return tabla("Catálogo de documentos", listar());
+        return tabla("Catalogo de documentos", listar());
     }
 
     // BUSCATDOCUMENTO[id] o BUSCATDOCUMENTO["codigo"]
@@ -67,7 +67,7 @@ public class CatalogoDocumentoNegocio {
         CatalogoDocumento documento = registrar(parametros.get(0), parametros.get(1),
                 Parametros.parsearId(parametros.get(2)), parsearUnidadCobro(parametros.get(3)),
                 parsearArancel(parametros.get(4)));
-        return tabla("Documento registrado correctamente en el catálogo", List.of(documento));
+        return tabla("Documento registrado correctamente en el catalogo", List.of(documento));
     }
 
     // MODCATDOCUMENTO[id,"codigo","nombre",unidad_emisora_id,"unidad_cobro",arancel_referencial]
@@ -94,12 +94,12 @@ public class CatalogoDocumentoNegocio {
         Parametros.validarCantidad(parametros, 1, "DELCATDOCUMENTO[id]");
         Integer id = Parametros.parsearId(parametros.getFirst());
         eliminar(id);
-        return Html.exito("El documento con id " + id + " fue eliminado del catálogo correctamente.");
+        return Html.exito("El documento con id " + id + " fue eliminado del catalogo correctamente.");
     }
 
     private String tabla(String titulo, List<CatalogoDocumento> documentos) throws SQLException {
         if (documentos.isEmpty()) {
-            return Html.exito("No hay documentos registrados en el catálogo.");
+            return Html.exito("No hay documentos registrados en el catalogo.");
         }
         Map<Integer, String> unidades = unidadOrigenDato.listar().stream()
                 .collect(Collectors.toMap(UnidadOrigen::getId, UnidadOrigen::getNombre));
@@ -108,7 +108,7 @@ public class CatalogoDocumentoNegocio {
                         unidades.get(d.getUnidadEmisoraId()), d.getUnidadCobro(),
                         "Bs. " + d.getArancelReferencial(), d.isActivo() ? "Activo" : "Inactivo"))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Código", "Nombre", "Unidad emisora", "Unidad de cobro",
+        return Html.tabla(titulo, List.of("ID", "Codigo", "Nombre", "Unidad emisora", "Unidad de cobro",
                 "Arancel referencial", "Estado"), filas);
     }
 
@@ -120,7 +120,7 @@ public class CatalogoDocumentoNegocio {
         validarUnidadEmisora(unidadEmisoraId);
 
         if (catalogoDocumentoDato.buscarPorCodigo(documento.getCodigo()) != null) {
-            throw new IllegalArgumentException("Ya existe un documento con el código '" + documento.getCodigo() + "'.");
+            throw new IllegalArgumentException("Ya existe un documento con el codigo '" + documento.getCodigo() + "'.");
         }
         documento.setActivo(true);
         return catalogoDocumentoDato.guardar(documento);
@@ -136,7 +136,7 @@ public class CatalogoDocumentoNegocio {
 
         CatalogoDocumento mismoCodigo = catalogoDocumentoDato.buscarPorCodigo(documento.getCodigo());
         if (mismoCodigo != null && !mismoCodigo.getId().equals(id)) {
-            throw new IllegalArgumentException("Ya existe otro documento con el código '" + documento.getCodigo() + "'.");
+            throw new IllegalArgumentException("Ya existe otro documento con el codigo '" + documento.getCodigo() + "'.");
         }
         catalogoDocumentoDato.actualizar(documento);
         return documento;
@@ -152,32 +152,32 @@ public class CatalogoDocumentoNegocio {
         return documento;
     }
 
-    // Si ya se usó en trámites solo se permite desactivarlo, para no perder el historial
+    // Si ya se uso en tramites solo se permite desactivarlo, para no perder el historial
     public void eliminar(Integer id) throws SQLException {
         obtener(id);
         if (catalogoDocumentoDato.tieneReferencias(id)) {
-            throw new IllegalStateException("No se puede eliminar el documento: ya fue utilizado en trámites. "
-                    + "Desactívelo con ESTCATDOCUMENTO[" + id + ",false].");
+            throw new IllegalStateException("No se puede eliminar el documento: ya fue utilizado en tramites. "
+                    + "Desactivelo con ESTCATDOCUMENTO[" + id + ",false].");
         }
         catalogoDocumentoDato.eliminar(id);
     }
 
     public CatalogoDocumento obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id del documento debe ser un número positivo.");
+            throw new IllegalArgumentException("El id del documento debe ser un numero positivo.");
         }
         CatalogoDocumento documento = catalogoDocumentoDato.buscarPorId(id);
         if (documento == null) {
-            throw new IllegalArgumentException("No existe un documento en el catálogo con id " + id + ".");
+            throw new IllegalArgumentException("No existe un documento en el catalogo con id " + id + ".");
         }
         return documento;
     }
 
     public CatalogoDocumento obtenerPorCodigo(String codigo) throws SQLException {
-        String codigoLimpio = requerido(codigo, "código", MAX_CODIGO).toUpperCase();
+        String codigoLimpio = requerido(codigo, "codigo", MAX_CODIGO).toUpperCase();
         CatalogoDocumento documento = catalogoDocumentoDato.buscarPorCodigo(codigoLimpio);
         if (documento == null) {
-            throw new IllegalArgumentException("No existe un documento con el código '" + codigoLimpio + "'.");
+            throw new IllegalArgumentException("No existe un documento con el codigo '" + codigoLimpio + "'.");
         }
         return documento;
     }
@@ -204,7 +204,7 @@ public class CatalogoDocumentoNegocio {
         validarArancel(arancel);
 
         CatalogoDocumento documento = new CatalogoDocumento();
-        documento.setCodigo(requerido(codigo, "código", MAX_CODIGO).toUpperCase());
+        documento.setCodigo(requerido(codigo, "codigo", MAX_CODIGO).toUpperCase());
         documento.setNombre(requerido(nombre, "nombre", MAX_NOMBRE));
         documento.setUnidadEmisoraId(unidadEmisoraId);
         documento.setUnidadCobro(unidadCobro);
@@ -220,7 +220,7 @@ public class CatalogoDocumentoNegocio {
             throw new IllegalArgumentException("El arancel referencial no puede ser negativo.");
         }
         if (arancel.scale() > 2) {
-            throw new IllegalArgumentException("El arancel referencial admite como máximo 2 decimales.");
+            throw new IllegalArgumentException("El arancel referencial admite como maximo 2 decimales.");
         }
         if (arancel.compareTo(MAX_ARANCEL) > 0) {
             throw new IllegalArgumentException("El arancel referencial no puede superar Bs. " + MAX_ARANCEL + ".");
@@ -232,14 +232,14 @@ public class CatalogoDocumentoNegocio {
         try {
             return UnidadCobro.valueOf(limpio);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Unidad de cobro inválida: '" + valor + "'. Use FOJA, MATERIA o DOCUMENTO.");
+            throw new IllegalArgumentException("Unidad de cobro invalida: '" + valor + "'. Use FOJA, MATERIA o DOCUMENTO.");
         }
     }
 
     private BigDecimal parsearArancel(String valor) {
         String limpio = valor == null ? "" : valor.trim().replace(',', '.');
         if (!limpio.matches("\\d{1,6}(\\.\\d{1,2})?")) {
-            throw new IllegalArgumentException("El arancel referencial debe ser un monto válido (ej. 15 o 45.50): '"
+            throw new IllegalArgumentException("El arancel referencial debe ser un monto valido (ej. 15 o 45.50): '"
                     + valor + "'.");
         }
         return new BigDecimal(limpio);

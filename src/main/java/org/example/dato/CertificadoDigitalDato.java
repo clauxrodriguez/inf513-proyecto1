@@ -72,7 +72,7 @@ public class CertificadoDigitalDato {
         }
     }
 
-    // Más reciente primero: el primero vigente con su .p12 en el almacén es el que se usa para firmar
+    // Mas reciente primero: el primero vigente con su .p12 en el almacen es el que se usa para firmar
     public List<CertificadoDigital> listarPorUsuario(Integer usuarioId) throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM certificado_digital WHERE usuario_id = ? ORDER BY id DESC";
         try (Connection conn = conexionDB.connect();

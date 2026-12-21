@@ -92,7 +92,7 @@ public class Route {
 
     /**
      * Ejecuta el comando en nombre del remitente del correo (RF-01).
-     * HELP es público; el resto exige un usuario registrado, activo y con un rol autorizado (Permisos).
+     * HELP es publico; el resto exige un usuario registrado, activo y con un rol autorizado (Permisos).
      */
     public String routes(String remitente, String comando, LinkedList<String> parametros) {
         return routes(remitente, comando, parametros, List.of());
@@ -102,19 +102,19 @@ public class Route {
         return procesar(remitente, comando, parametros, adjuntos).html();
     }
 
-    /** Como routes, pero devuelve también los archivos que el comando adjunta a la respuesta (ej. VERLEGAJO). */
+    /** Como routes, pero devuelve tambien los archivos que el comando adjunta a la respuesta (ej. VERLEGAJO). */
     public Respuesta procesar(String remitente, String comando, LinkedList<String> parametros, List<Adjunto> adjuntos) {
         String cmd = comando.trim().toUpperCase();
         try {
             if (!Permisos.esConocido(cmd)) {
-                return new Respuesta(Html.error("Comando no reconocido: '" + comando + "'. Envíe HELP para ver los comandos disponibles."), List.of());
+                return new Respuesta(Html.error("Comando no reconocido: '" + comando + "'. Envie HELP para ver los comandos disponibles."), List.of());
             }
             Usuario usuario = null;
             boolean identificable = true;
             try {
                 usuario = identificar(remitente);
             } catch (SQLException e) {
-                // En un comando público (HELP) una base caída no impide responder
+                // En un comando publico (HELP) una base caida no impide responder
                 if (!Permisos.esPublico(cmd)) {
                     throw e;
                 }
@@ -122,12 +122,12 @@ public class Route {
                 identificable = false;
             }
             if (usuario == null && !Permisos.esPublico(cmd)) {
-                return new Respuesta(Html.error("El correo '" + remitente + "' no está registrado en el sistema. "
+                return new Respuesta(Html.error("El correo '" + remitente + "' no esta registrado en el sistema. "
                         + "Solicite su registro al Administrador."), List.of());
             }
             if (usuario != null) {
                 if (!usuario.isActivo()) {
-                    return new Respuesta(Html.error("Su usuario está inactivo. Comuníquese con el Administrador."), List.of());
+                    return new Respuesta(Html.error("Su usuario esta inactivo. Comuniquese con el Administrador."), List.of());
                 }
                 Permisos.validar(usuario, cmd, parametros);
             }
@@ -143,7 +143,7 @@ public class Route {
                 return new Respuesta(Html.error(reglaIncumplida), List.of());
             }
             System.out.println("Error de base de datos en " + comando + ": " + e.getMessage());
-            return new Respuesta(Html.error("Ocurrió un error en la base de datos al procesar la solicitud."), List.of());
+            return new Respuesta(Html.error("Ocurrio un error en la base de datos al procesar la solicitud."), List.of());
         } finally {
             Sesion.cerrar();
         }
@@ -151,7 +151,7 @@ public class Route {
 
     /*
      * Los triggers validan reglas de negocio con RAISE EXCEPTION (SQLSTATE P0001), por ejemplo
-     * "El trámite LEG-... tiene 2 documento(s) sin valorado de caja registrado": ese texto es para el usuario.
+     * "El tramite LEG-... tiene 2 documento(s) sin valorado de caja registrado": ese texto es para el usuario.
      */
     private static String mensajeDeTrigger(SQLException e) {
         if ("P0001".equals(e.getSQLState()) && e instanceof org.postgresql.util.PSQLException psql
@@ -170,11 +170,11 @@ public class Route {
 
     private String identificacion(Usuario usuario, boolean identificable) {
         if (!identificable) {
-            return Html.error("No se pudo verificar su usuario porque la base de datos no está disponible. "
+            return Html.error("No se pudo verificar su usuario porque la base de datos no esta disponible. "
                     + "Se muestra la ayuda general.");
         }
         if (usuario == null) {
-            return Html.exito("Su correo no está registrado: solo puede consultar esta ayuda.");
+            return Html.exito("Su correo no esta registrado: solo puede consultar esta ayuda.");
         }
         return Html.exito("Identificado como " + usuario.getNombres() + " " + usuario.getApellidos()
                 + " (id " + usuario.getId() + ", rol " + usuario.getRol() + ").");
@@ -191,7 +191,7 @@ public class Route {
             case "ESTUSUARIO" -> usuarioNegocio.cambiarEstado(parametros);
             case "DELUSUARIO" -> usuarioNegocio.eliminar(parametros);
 
-            // CU1 - Facultades (orden de prelación)
+            // CU1 - Facultades (orden de prelacion)
             case "LISFACULTAD" -> facultadNegocio.listar(parametros);
             case "BUSFACULTAD" -> facultadNegocio.buscar(parametros);
             case "REGFACULTAD" -> facultadNegocio.registrar(parametros);
@@ -205,7 +205,7 @@ public class Route {
             case "MODCARRERA" -> carreraNegocio.modificar(parametros);
             case "DELCARRERA" -> carreraNegocio.eliminar(parametros);
 
-            // CU2 - Delegación de autoridad
+            // CU2 - Delegacion de autoridad
             case "LISDELEGACION" -> delegacionNegocio.listar(parametros);
             case "BUSDELEGACION" -> delegacionNegocio.buscar(parametros);
             case "REGDELEGACION" -> delegacionNegocio.registrar(parametros);
@@ -219,7 +219,7 @@ public class Route {
             case "BUSUNIDADORIGEN" -> unidadOrigenNegocio.buscar(parametros);
             case "REGUNIDADORIGEN" -> unidadOrigenNegocio.registrar(parametros);
 
-            // CU3 - Catálogo de documentos (RF-04)
+            // CU3 - Catalogo de documentos (RF-04)
             case "LISCATDOCUMENTO" -> catalogoDocumentoNegocio.listar(parametros);
             case "BUSCATDOCUMENTO" -> catalogoDocumentoNegocio.buscar(parametros);
             case "REGCATDOCUMENTO" -> catalogoDocumentoNegocio.registrar(parametros);
@@ -233,27 +233,27 @@ public class Route {
             case "MODFIRMAPREC" -> firmaPrecedenteNegocio.modificar(parametros);
             case "DELFIRMAPREC" -> firmaPrecedenteNegocio.eliminar(parametros);
 
-            // CU3 - Requisitos por tipo de trámite (RF-07 / RN-05)
+            // CU3 - Requisitos por tipo de tramite (RF-07 / RN-05)
             case "LISREQUISITO" -> requisitoNegocio.listar(parametros);
             case "BUSREQUISITO" -> requisitoNegocio.buscar(parametros);
             case "REGREQUISITO" -> requisitoNegocio.registrar(parametros);
             case "MODREQUISITO" -> requisitoNegocio.modificar(parametros);
             case "DELREQUISITO" -> requisitoNegocio.eliminar(parametros);
 
-            // CU4 - Pasos del flujo / guía procesal (RF-06)
+            // CU4 - Pasos del flujo / guia procesal (RF-06)
             case "LISFLUJOPASO" -> flujoPasoNegocio.listar(parametros);
             case "BUSFLUJOPASO" -> flujoPasoNegocio.buscar(parametros);
             case "REGFLUJOPASO" -> flujoPasoNegocio.registrar(parametros);
             case "MODFLUJOPASO" -> flujoPasoNegocio.modificar(parametros);
             case "DELFLUJOPASO" -> flujoPasoNegocio.eliminar(parametros);
 
-            // CU3 - Trámites (RF-02 / RF-03)
+            // CU3 - Tramites (RF-02 / RF-03)
             case "LISTRAMITE" -> tramiteNegocio.listar(parametros);
             case "BUSTRAMITE" -> tramiteNegocio.buscar(parametros);
             case "REGTRAMITE" -> tramiteNegocio.registrar(parametros);
             case "MODTRAMITE" -> tramiteNegocio.modificar(parametros);
 
-            // CU3 - Documentos del trámite (RF-04 / RF-05 / RF-07)
+            // CU3 - Documentos del tramite (RF-04 / RF-05 / RF-07)
             case "LISDOCTRAMITE" -> tramiteDocumentoNegocio.listar(parametros);
             case "REGDOCTRAMITE" -> tramiteDocumentoNegocio.registrar(parametros);
             case "MODDOCTRAMITE" -> tramiteDocumentoNegocio.modificar(parametros);
@@ -262,7 +262,7 @@ public class Route {
             case "FIRDOCTRAMITE" -> tramiteDocumentoNegocio.verificarFirmas(parametros);
             case "DELDOCTRAMITE" -> tramiteDocumentoNegocio.eliminar(parametros);
 
-            // CU3 - Requisitos del trámite (RF-07)
+            // CU3 - Requisitos del tramite (RF-07)
             case "LISREQTRAMITE" -> tramiteRequisitoNegocio.listar(parametros);
             case "VERREQTRAMITE" -> tramiteRequisitoNegocio.verificar(parametros);
 
@@ -276,7 +276,7 @@ public class Route {
             case "COMPEXPEDIENTE" -> expedienteNegocio.compilar(parametros);
             case "LISEXPEDIENTE" -> expedienteNegocio.listar(parametros);
 
-            // CU4 - Estados, observaciones, guía procesal y bitácora (RF-06 / RF-08 / RF-09 / RF-10)
+            // CU4 - Estados, observaciones, guia procesal y bitacora (RF-06 / RF-08 / RF-09 / RF-10)
             case "ESTTRAMITE" -> tramiteNegocio.cambiarEstado(parametros);
             case "LISOBSERVACION" -> observacionNegocio.listar(parametros);
             case "REGOBSERVACION" -> observacionNegocio.registrar(parametros);
@@ -287,7 +287,7 @@ public class Route {
             case "BITACORA" -> bitacoraNegocio.listar(parametros);
             case "VERBITACORA" -> bitacoraNegocio.verificar(parametros);
 
-            // CU5 - Despacho, previsualización y firma digital (RF-11 a RF-14)
+            // CU5 - Despacho, previsualizacion y firma digital (RF-11 a RF-14)
             case "BANDEJA" -> despachoNegocio.bandeja(parametros);
             case "VERLEGAJO" -> despachoNegocio.verLegajo(parametros);
             case "FIRMARLOTE" -> despachoNegocio.firmarLote(parametros);
@@ -315,7 +315,7 @@ public class Route {
             case "LISNOTIFICACION" -> notificacionNegocio.listar(parametros);
             case "LEERNOTIFICACION" -> notificacionNegocio.marcarLeida(parametros);
 
-            // CU8 - Reportes y estadísticas (RF-18) e indicadores de gestión (CU2)
+            // CU8 - Reportes y estadisticas (RF-18) e indicadores de gestion (CU2)
             case "REPTRAMITES" -> reporteNegocio.tramites(parametros);
             case "REPCARRERA" -> reporteNegocio.porCarrera(parametros);
             case "REPTIEMPOS" -> reporteNegocio.tiempos(parametros);
@@ -326,7 +326,7 @@ public class Route {
 
             case "HELP" -> Help.getHelp(Sesion.usuario());
             default ->
-                    Html.error("Comando no reconocido: '" + comando + "'. Envíe HELP para ver los comandos disponibles.");
+                    Html.error("Comando no reconocido: '" + comando + "'. Envie HELP para ver los comandos disponibles.");
         };
     }
 }

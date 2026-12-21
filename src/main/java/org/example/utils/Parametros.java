@@ -5,11 +5,11 @@ import java.util.LinkedList;
 public class Parametros {
 
     /**
-     * Extrae los parámetros de un asunto con formato COMANDO[p1, "p 2", ...].
-     * La coma separa parámetros solo fuera de comillas, así un texto entre comillas puede contener comas
-     * (y corchetes). Se quitan los espacios exteriores y las comillas que envuelven cada parámetro;
-     * las comillas tipográficas (“ ”) que insertan algunos clientes de correo cuentan como comillas.
-     * Sin corchetes, o con "[]", la lista queda vacía.
+     * Extrae los parametros de un asunto con formato COMANDO[p1, "p 2", ...].
+     * La coma separa parametros solo fuera de comillas, asi un texto entre comillas puede contener comas
+     * (y corchetes). Se quitan los espacios exteriores y las comillas que envuelven cada parametro;
+     * las comillas tipograficas (“ ”) que insertan algunos clientes de correo cuentan como comillas.
+     * Sin corchetes, o con "[]", la lista queda vacia.
      */
     public static LinkedList<String> extraer(String asunto) {
         LinkedList<String> parametros = new LinkedList<>();
@@ -36,7 +36,7 @@ public class Parametros {
             }
             actual.append(c);
         }
-        // "[]" o "[   ]" = sin parámetros; en cualquier otro caso se agrega el último
+        // "[]" o "[   ]" = sin parametros; en cualquier otro caso se agrega el ultimo
         if (hayContenido || !actual.toString().isBlank()) {
             parametros.add(limpiar(actual.toString()));
         }
@@ -54,14 +54,14 @@ public class Parametros {
 
     public static void validarCantidad(LinkedList<String> parametros, int esperados, String formato) {
         if (parametros.size() != esperados) {
-            throw new IllegalArgumentException("Se esperaban " + esperados + " parámetro(s) y se recibieron "
+            throw new IllegalArgumentException("Se esperaban " + esperados + " parametro(s) y se recibieron "
                     + parametros.size() + ". Formato: " + formato);
         }
     }
 
     public static Integer parsearId(String valor) {
         if (!esNumero(valor)) {
-            throw new IllegalArgumentException("El id debe ser un número entero: '" + valor + "'.");
+            throw new IllegalArgumentException("El id debe ser un numero entero: '" + valor + "'.");
         }
         return Integer.parseInt(valor);
     }
@@ -71,7 +71,7 @@ public class Parametros {
             return null;
         }
         if (!valor.matches("\\d{1,9}")) {
-            throw new IllegalArgumentException("El campo " + campo + " debe ser un número entero: '" + valor + "'.");
+            throw new IllegalArgumentException("El campo " + campo + " debe ser un numero entero: '" + valor + "'.");
         }
         return Integer.parseInt(valor);
     }
@@ -87,7 +87,7 @@ public class Parametros {
         return limpio;
     }
 
-    // Vacío = null
+    // Vacio = null
     public static String textoOpcional(String valor, String campo, int maxLongitud) {
         return valor == null || valor.isBlank() ? null : texto(valor, campo, maxLongitud);
     }
@@ -96,7 +96,7 @@ public class Parametros {
     public static java.math.BigDecimal parsearMonto(String valor, String campo, int maxEnteros) {
         String limpio = valor == null ? "" : valor.trim().replace(',', '.');
         if (!limpio.matches("\\d{1," + maxEnteros + "}(\\.\\d{1,2})?")) {
-            throw new IllegalArgumentException("El campo " + campo + " debe ser un monto válido (ej. 15 o 45.50): '"
+            throw new IllegalArgumentException("El campo " + campo + " debe ser un monto valido (ej. 15 o 45.50): '"
                     + valor + "'.");
         }
         return new java.math.BigDecimal(limpio);
@@ -118,7 +118,7 @@ public class Parametros {
     public static int parsearEnteroPositivo(String valor, String campo) {
         String limpio = valor == null ? "" : valor.trim();
         if (!limpio.matches("\\d{1,9}") || Integer.parseInt(limpio) <= 0) {
-            throw new IllegalArgumentException("El campo " + campo + " debe ser un número entero mayor a 0: '" + valor + "'.");
+            throw new IllegalArgumentException("El campo " + campo + " debe ser un numero entero mayor a 0: '" + valor + "'.");
         }
         return Integer.parseInt(limpio);
     }
@@ -128,12 +128,12 @@ public class Parametros {
         try {
             return Enum.valueOf(tipo, limpio);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Valor de " + campo + " inválido: '" + valor + "'. Valores permitidos: "
+            throw new IllegalArgumentException("Valor de " + campo + " invalido: '" + valor + "'. Valores permitidos: "
                     + java.util.Arrays.toString(tipo.getEnumConstants()) + ".");
         }
     }
 
-    // Vacío = null (campo opcional)
+    // Vacio = null (campo opcional)
     public static <E extends Enum<E>> E parsearEnumOpcional(Class<E> tipo, String valor, String campo) {
         return valor == null || valor.isBlank() ? null : parsearEnum(tipo, valor, campo);
     }
@@ -142,7 +142,7 @@ public class Parametros {
         return switch (valor.trim().toLowerCase()) {
             case "true", "1", "activo" -> true;
             case "false", "0", "inactivo" -> false;
-            default -> throw new IllegalArgumentException("Valor de estado inválido: '" + valor + "'. Use true o false.");
+            default -> throw new IllegalArgumentException("Valor de estado invalido: '" + valor + "'. Use true o false.");
         };
     }
 

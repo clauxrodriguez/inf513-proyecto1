@@ -6,7 +6,7 @@ import org.example.dato.enums.CalidadFirmante;
 
 import java.time.LocalDateTime;
 
-// RF-13 / RF-14: una sola confirmación para uno o varios expedientes; calidad y delegación las fija trg_lote_validar
+// RF-13 / RF-14: una sola confirmacion para uno o varios expedientes; calidad y delegacion las fija trg_lote_validar
 @Setter
 @Getter
 public class LoteFirma {

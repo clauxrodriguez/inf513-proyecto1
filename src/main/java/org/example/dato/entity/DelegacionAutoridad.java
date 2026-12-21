@@ -18,7 +18,7 @@ public class DelegacionAutoridad {
     private LocalDate fechaResolucion;
     private MotivoDelegacion motivo;
     private String detalleMotivo;
-    private String justificacionPrelacion;   // Art. 46: por qué se saltan Decanos de mayor prelación
+    private String justificacionPrelacion;   // Art. 46: por que se saltan Decanos de mayor prelacion
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     private EstadoDelegacion estado = EstadoDelegacion.ACTIVA;

@@ -5,7 +5,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-// CU5: certificado de firma de la autoridad o del suplente; el .p12 se guarda en el almacén (certificados/<id>.p12)
+// CU5: certificado de firma de la autoridad o del suplente; el .p12 se guarda en el almacen (certificados/<id>.p12)
 @Setter
 @Getter
 public class CertificadoDigital {

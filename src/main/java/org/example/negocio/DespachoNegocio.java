@@ -45,13 +45,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-// CU5 - RF-11 a RF-14: bandeja de despacho, previsualización del legajo y firma digital consolidada o remota
+// CU5 - RF-11 a RF-14: bandeja de despacho, previsualizacion del legajo y firma digital consolidada o remota
 public class DespachoNegocio {
 
     private static final int MAX_PIN = 100;
     private static final int MAX_UBICACION = 150;
     private static final int MAX_LOTE = 50;
-    // Límite práctico de un adjunto de correo; para legajos mayores se pide un rango de fojas
+    // Limite practico de un adjunto de correo; para legajos mayores se pide un rango de fojas
     private static final int MAX_ADJUNTO = 15 * 1024 * 1024;
     private static final String FORMATO_FIRMA = "FIRMARLOTE[\"pin\", \"ubicacion\", tramite1, tramite2, ...]  "
             + "o  FIRMARLOTE[\"pin\", \"ubicacion\", \"TODOS\"]";
@@ -91,14 +91,14 @@ public class DespachoNegocio {
         this.firmaService = new FirmaService();
     }
 
-    /** Ruta del expediente firmado en el almacén (la usará CU6 para emitir el certificado). */
+    /** Ruta del expediente firmado en el almacen (la usara CU6 para emitir el certificado). */
     public static String rutaFirmada(Tramite tramite, Expediente expediente) {
         return "tramites/" + tramite.getCodigo() + "/expediente-v" + expediente.getVersion() + "-firmado.pdf";
     }
 
     // ===================== COMANDOS (respuesta HTML) =====================
 
-    // BANDEJA[]  o  BANDEJA["tipo", "destino", "prioridad"]  (vacío = todos)
+    // BANDEJA[]  o  BANDEJA["tipo", "destino", "prioridad"]  (vacio = todos)
     public String bandeja(LinkedList<String> parametros) throws SQLException {
         validarAccesoDespacho();
         TipoTramite tipo = null;
@@ -106,7 +106,7 @@ public class DespachoNegocio {
         PrioridadTramite prioridad = null;
         if (!parametros.isEmpty()) {
             Parametros.validarCantidad(parametros, 3, "BANDEJA[]  o  BANDEJA[\"tipo\", \"destino\", \"prioridad\"]");
-            tipo = Parametros.parsearEnumOpcional(TipoTramite.class, parametros.get(0), "tipo de trámite");
+            tipo = Parametros.parsearEnumOpcional(TipoTramite.class, parametros.get(0), "tipo de tramite");
             destino = Parametros.parsearEnumOpcional(DestinoTramite.class, parametros.get(1), "destino");
             prioridad = Parametros.parsearEnumOpcional(PrioridadTramite.class, parametros.get(2), "prioridad");
         }
@@ -119,17 +119,17 @@ public class DespachoNegocio {
                 .filter(i -> p == null || i.getPrioridad() == p)
                 .toList();
         if (items.isEmpty()) {
-            return Html.exito("La bandeja de despacho está vacía" + (parametros.isEmpty() ? "." : " para ese filtro."));
+            return Html.exito("La bandeja de despacho esta vacia" + (parametros.isEmpty() ? "." : " para ese filtro."));
         }
         int fojas = items.stream().mapToInt(ItemBandeja::getTotalFojas).sum();
         List<List<Object>> filas = items.stream()
                 .map(i -> Arrays.<Object>asList(i.getTramiteId(), i.getCodigo(), i.getPrioridad(), i.getSemaforo(),
                         i.getHorasConsumidas(), i.getTipo(), destino(i.getDestino(), i.getPaisDestino()),
                         i.getSolicitante() + " (Reg. " + i.getRegistro() + ")", i.getCarrera(), i.getTotalFojas(),
-                        i.getExpedienteId() == null ? "Sin compilar" : "Sí", TramiteNegocio.formatear(i.getFechaIngreso())))
+                        i.getExpedienteId() == null ? "Sin compilar" : "Si", TramiteNegocio.formatear(i.getFechaIngreso())))
                 .toList();
-        return Html.tabla("Bandeja de despacho: " + items.size() + " trámite(s), " + fojas + " fojas",
-                List.of("ID", "Código", "Prioridad", "SLA", "Horas hábiles", "Tipo", "Destino", "Solicitante",
+        return Html.tabla("Bandeja de despacho: " + items.size() + " tramite(s), " + fojas + " fojas",
+                List.of("ID", "Codigo", "Prioridad", "SLA", "Horas habiles", "Tipo", "Destino", "Solicitante",
                         "Carrera", "Fojas", "Expediente", "Ingreso"), filas)
                 + "<p>Revise un legajo con VERLEGAJO[codigo] (o VERLEGAJO[codigo, desde, hasta] para un rango de fojas) "
                 + "y firme uno o varios con FIRMARLOTE[\"pin\", \"ubicacion\", codigo1, codigo2, ...].</p>";
@@ -139,12 +139,12 @@ public class DespachoNegocio {
     public String verLegajo(LinkedList<String> parametros) throws SQLException {
         validarAccesoDespacho();
         if (parametros.size() != 1 && parametros.size() != 3) {
-            throw new IllegalArgumentException("Se esperaban 1 o 3 parámetros. Formato: " + FORMATO_LEGAJO);
+            throw new IllegalArgumentException("Se esperaban 1 o 3 parametros. Formato: " + FORMATO_LEGAJO);
         }
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, parametros.getFirst());
         Expediente expediente = expedienteDato.buscarVigente(tramite.getId());
         if (expediente == null) {
-            throw new IllegalStateException("El trámite " + tramite.getCodigo() + " no tiene expediente compilado.");
+            throw new IllegalStateException("El tramite " + tramite.getCodigo() + " no tiene expediente compilado.");
         }
         String firmado = rutaFirmada(tramite, expediente);
         boolean usarFirmado = firmaDato.buscarVigente(tramite.getId()) != null && almacen.existe(firmado);
@@ -164,7 +164,7 @@ public class DespachoNegocio {
             rango = " (fojas " + desde + " a " + hasta + ", copia de lectura sin la firma)";
         } else if (pdf.length > MAX_ADJUNTO) {
             throw new IllegalStateException("El expediente pesa " + (pdf.length / (1024 * 1024)) + " MB y no cabe en un "
-                    + "correo. Pídalo por partes: VERLEGAJO[\"" + tramite.getCodigo() + "\", 1, 40].");
+                    + "correo. Pidalo por partes: VERLEGAJO[\"" + tramite.getCodigo() + "\", 1, 40].");
         }
         Sesion.adjuntarRespuesta(new Adjunto(nombre + ".pdf", "application/pdf", pdf));
 
@@ -172,30 +172,30 @@ public class DespachoNegocio {
         campos.put("Estado", tramite.getEstado());
         campos.put("Tipo", tramite.getTipo());
         campos.put("Destino", destino(tramite.getDestino(), tramite.getPaisDestino()));
-        campos.put("Expediente", "versión " + expediente.getVersion() + ", " + expediente.getTotalFojas() + " fojas");
+        campos.put("Expediente", "version " + expediente.getVersion() + ", " + expediente.getTotalFojas() + " fojas");
         campos.put("SHA-256", expediente.getHashSha256());
         campos.put("Archivo adjunto", nombre + ".pdf" + rango);
-        String html = Html.exito("Legajo del trámite " + tramite.getCodigo() + (usarFirmado ? " (firmado)" : ""), campos);
+        String html = Html.exito("Legajo del tramite " + tramite.getCodigo() + (usarFirmado ? " (firmado)" : ""), campos);
         if (tramite.getTipo() == TipoTramite.LEGALIZACION) {
-            html += documentoNegocio.tabla("Índice de documentos y foliación", documentoDato.listarPorTramite(tramite.getId()));
+            html += documentoNegocio.tabla("Indice de documentos y foliacion", documentoDato.listarPorTramite(tramite.getId()));
         }
         return html;
     }
 
     /*
      * FIRMARLOTE["pin", "ubicacion", tramite1, tramite2, ...]  o  FIRMARLOTE["pin", "ubicacion", "TODOS"]
-     * RF-13: firma varios expedientes con una sola confirmación. RF-14: con ubicación es una firma remota
-     * (viaje o comisión oficial); vacía ("") = firma en el despacho.
-     * RF-15: con la misma confirmación se emite y firma el certificado oficial con QR de cada trámite.
+     * RF-13: firma varios expedientes con una sola confirmacion. RF-14: con ubicacion es una firma remota
+     * (viaje o comision oficial); vacia ("") = firma en el despacho.
+     * RF-15: con la misma confirmacion se emite y firma el certificado oficial con QR de cada tramite.
      */
     public String firmarLote(LinkedList<String> parametros) throws SQLException {
         if (parametros.size() < 3) {
-            throw new IllegalArgumentException("Faltan parámetros. Formato: " + FORMATO_FIRMA);
+            throw new IllegalArgumentException("Faltan parametros. Formato: " + FORMATO_FIRMA);
         }
         Usuario firmante = Sesion.usuario();
         validarAutoridadVigente(firmante);
         String pin = Parametros.texto(parametros.get(0), "PIN", MAX_PIN);
-        String ubicacion = Parametros.textoOpcional(parametros.get(1), "ubicación", MAX_UBICACION);
+        String ubicacion = Parametros.textoOpcional(parametros.get(1), "ubicacion", MAX_UBICACION);
         List<Tramite> tramites = tramitesAFirmar(parametros.subList(2, parametros.size()));
 
         CertificadoDigital certificado = certificadoNegocio.certificadoParaFirmar(firmante.getId());
@@ -276,18 +276,18 @@ public class DespachoNegocio {
                 .toList();
         campos.put("Leyenda", leyenda);
         return Html.exito("Se firmaron digitalmente " + tramites.size() + " expediente(s) y se emitieron sus certificados "
-                + "oficiales con QR, con una sola confirmación.", campos)
-                + Html.tabla("Expedientes firmados", List.of("Trámite", "Destino", "Fojas", "Certificado", "Siguiente paso"), filas)
+                + "oficiales con QR, con una sola confirmacion.", campos)
+                + Html.tabla("Expedientes firmados", List.of("Tramite", "Destino", "Fojas", "Certificado", "Siguiente paso"), filas)
                 + "<p>El certificado y el expediente legalizado se descargan con VERCERT[codigo].</p>";
     }
 
-    // LISFIRMA[tramite_id|"codigo"]: firmas del trámite con los datos de su lote
+    // LISFIRMA[tramite_id|"codigo"]: firmas del tramite con los datos de su lote
     public String listarFirmas(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "LISFIRMA[tramite_id|\"codigo\"]");
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, parametros.getFirst());
         List<FirmaDigital> firmas = firmaDato.listarPorTramite(tramite.getId());
         if (firmas.isEmpty()) {
-            return Html.exito("El trámite " + tramite.getCodigo() + " aún no fue firmado.");
+            return Html.exito("El tramite " + tramite.getCodigo() + " aun no fue firmado.");
         }
         Map<Integer, String> usuarios = nombresDeUsuarios();
         List<List<Object>> filas = new ArrayList<>();
@@ -295,19 +295,19 @@ public class DespachoNegocio {
             LoteFirma lote = firmaDato.buscarLote(f.getLoteId());
             filas.add(Arrays.asList(f.getId(), lote.getId(), usuarios.get(lote.getFirmanteId()), lote.getCalidad(),
                     lote.isEsRemota() ? "Remota: " + lote.getUbicacion() : "En despacho",
-                    TramiteNegocio.formatear(f.getFechaFirma()), f.getHashDocumento(), f.isValida() ? "Sí" : "No"));
+                    TramiteNegocio.formatear(f.getFechaFirma()), f.getHashDocumento(), f.isValida() ? "Si" : "No"));
         }
-        return Html.tabla("Firmas digitales del trámite " + tramite.getCodigo(),
-                List.of("ID", "Lote", "Firmante", "Calidad", "Modalidad", "Fecha", "SHA-256 del expediente", "Válida"), filas);
+        return Html.tabla("Firmas digitales del tramite " + tramite.getCodigo(),
+                List.of("ID", "Lote", "Firmante", "Calidad", "Modalidad", "Fecha", "SHA-256 del expediente", "Valida"), filas);
     }
 
-    // LISLOTE[]  (últimos 20)  o  LISLOTE[id]  (detalle con sus trámites)
+    // LISLOTE[]  (ultimos 20)  o  LISLOTE[id]  (detalle con sus tramites)
     public String listarLotes(LinkedList<String> parametros) throws SQLException {
         Map<Integer, String> usuarios = nombresDeUsuarios();
         if (parametros.isEmpty()) {
             List<LoteFirma> lotes = firmaDato.listarLotes(20);
             if (lotes.isEmpty()) {
-                return Html.exito("Todavía no se registró ningún lote de firma.");
+                return Html.exito("Todavia no se registro ningun lote de firma.");
             }
             List<List<Object>> filas = new ArrayList<>();
             for (LoteFirma l : lotes) {
@@ -315,7 +315,7 @@ public class DespachoNegocio {
                         l.isEsRemota() ? "Remota: " + l.getUbicacion() : "En despacho",
                         firmaDato.listarPorLote(l.getId()).size(), TramiteNegocio.formatear(l.getFecha())));
             }
-            return Html.tabla("Últimos lotes de firma", List.of("Lote", "Firmante", "Calidad", "Modalidad",
+            return Html.tabla("Ultimos lotes de firma", List.of("Lote", "Firmante", "Calidad", "Modalidad",
                     "Expedientes", "Fecha"), filas);
         }
         Parametros.validarCantidad(parametros, 1, "LISLOTE[]  o  LISLOTE[id]");
@@ -328,22 +328,22 @@ public class DespachoNegocio {
         campos.put("Calidad", lote.getCalidad());
         if (lote.getDelegacionId() != null) {
             DelegacionAutoridad d = delegacionDato.buscarPorId(lote.getDelegacionId());
-            campos.put("Resolución de suplencia", d == null ? null : d.getNroResolucion());
+            campos.put("Resolucion de suplencia", d == null ? null : d.getNroResolucion());
         }
         campos.put("Modalidad", lote.isEsRemota() ? "Remota desde " + lote.getUbicacion() : "En despacho");
         campos.put("Fecha", TramiteNegocio.formatear(lote.getFecha()));
         List<List<Object>> filas = new ArrayList<>();
         for (FirmaDigital f : firmaDato.listarPorLote(lote.getId())) {
             Tramite t = tramiteDato.buscarPorId(f.getTramiteId());
-            filas.add(Arrays.asList(t.getCodigo(), t.getEstado(), f.getHashDocumento(), f.isValida() ? "Sí" : "No"));
+            filas.add(Arrays.asList(t.getCodigo(), t.getEstado(), f.getHashDocumento(), f.isValida() ? "Si" : "No"));
         }
         return Html.exito("Lote de firma " + lote.getId(), campos)
-                + Html.tabla("Expedientes del lote", List.of("Trámite", "Estado actual", "SHA-256", "Válida"), filas);
+                + Html.tabla("Expedientes del lote", List.of("Tramite", "Estado actual", "SHA-256", "Valida"), filas);
     }
 
     // ===================== PRIVADOS =====================
 
-    // El personal del área consulta la bandeja; el Decano suplente (rol SUPLENTE) solo mientras es la autoridad vigente
+    // El personal del area consulta la bandeja; el Decano suplente (rol SUPLENTE) solo mientras es la autoridad vigente
     private void validarAccesoDespacho() throws SQLException {
         Usuario usuario = Sesion.usuario();
         if (usuario.getRol() == RolUsuario.SUPLENTE) {
@@ -351,32 +351,32 @@ public class DespachoNegocio {
         }
     }
 
-    // Firma quien hoy ejerce el Vicerrectorado: el titular o, con delegación activa, el suplente
+    // Firma quien hoy ejerce el Vicerrectorado: el titular o, con delegacion activa, el suplente
     private void validarAutoridadVigente(Usuario usuario) throws SQLException {
         delegacionDato.finalizarVencidas();
         Integer autoridad = delegacionDato.autoridadVigente();
         if (!Objects.equals(autoridad, usuario.getId())) {
             throw new IllegalStateException(usuario.getRol() == RolUsuario.VICERRECTOR
-                    ? "Hay una delegación de autoridad vigente: firma el suplente hasta que termine (AUTVIGENTE)."
+                    ? "Hay una delegacion de autoridad vigente: firma el suplente hasta que termine (AUTVIGENTE)."
                     : "Usted no es la autoridad vigente del Vicerrectorado (AUTVIGENTE).");
         }
     }
 
-    // La misma que elegirá trg_lote_validar
+    // La misma que elegira trg_lote_validar
     private DelegacionAutoridad delegacionVigente(Usuario suplente) throws SQLException {
         LocalDate hoy = LocalDate.now();
         return delegacionDato.listarPorEstado(EstadoDelegacion.ACTIVA).stream()
                 .filter(d -> d.getSuplenteId().equals(suplente.getId()))
                 .filter(d -> !hoy.isBefore(d.getFechaInicio()) && !hoy.isAfter(d.getFechaFin()))
                 .reduce((a, b) -> b)
-                .orElseThrow(() -> new IllegalStateException("No tiene una delegación de autoridad vigente."));
+                .orElseThrow(() -> new IllegalStateException("No tiene una delegacion de autoridad vigente."));
     }
 
-    // Anexo punto 4: el PDF deja constancia de la calidad de Vicerrector/a Interino/a y de la resolución
+    // Anexo punto 4: el PDF deja constancia de la calidad de Vicerrector/a Interino/a y de la resolucion
     private static String razon(DelegacionAutoridad delegacion) {
         return delegacion == null
-                ? "Legalización - Vicerrector/a de la UAGRM"
-                : "Legalización - Vicerrector/a Interino/a de la UAGRM según Resolución " + delegacion.getNroResolucion()
+                ? "Legalizacion - Vicerrector/a de la UAGRM"
+                : "Legalizacion - Vicerrector/a Interino/a de la UAGRM segun Resolucion " + delegacion.getNroResolucion()
                 + " del " + delegacion.getFechaResolucion();
     }
 
@@ -387,7 +387,7 @@ public class DespachoNegocio {
                 tramites.add(TramiteNegocio.obtener(tramiteDato, item.getTramiteId()));
             }
             if (tramites.isEmpty()) {
-                throw new IllegalStateException("La bandeja de despacho está vacía.");
+                throw new IllegalStateException("La bandeja de despacho esta vacia.");
             }
         } else {
             for (String referencia : referencias) {
@@ -404,22 +404,22 @@ public class DespachoNegocio {
         List<String> fuera = tramites.stream().filter(t -> t.getEstado() != EstadoTramite.EN_BANDEJA_DESPACHO)
                 .map(t -> t.getCodigo() + " (" + t.getEstado() + ")").toList();
         if (!fuera.isEmpty()) {
-            throw new IllegalStateException("Solo se firman trámites de la bandeja de despacho. No están en ella: "
-                    + String.join(", ", fuera) + ". No se firmó ninguno.");
+            throw new IllegalStateException("Solo se firman tramites de la bandeja de despacho. No estan en ella: "
+                    + String.join(", ", fuera) + ". No se firmo ninguno.");
         }
         return tramites;
     }
 
-    // RF-15: se firma exactamente el PDF compilado; si el archivo cambió desde la compilación no se firma
+    // RF-15: se firma exactamente el PDF compilado; si el archivo cambio desde la compilacion no se firma
     private byte[] leerExpediente(Tramite tramite, Expediente expediente) {
         if (expediente == null || !almacen.existe(expediente.getRutaPdf())) {
-            throw new IllegalStateException("No se encontró el PDF del expediente de " + tramite.getCodigo()
-                    + ". No se firmó ninguno.");
+            throw new IllegalStateException("No se encontro el PDF del expediente de " + tramite.getCodigo()
+                    + ". No se firmo ninguno.");
         }
         byte[] pdf = leer(expediente.getRutaPdf());
         if (!pdfService.sha256(pdf).equalsIgnoreCase(expediente.getHashSha256())) {
             throw new IllegalStateException("El PDF del expediente de " + tramite.getCodigo() + " no coincide con su "
-                    + "hash SHA-256: fue alterado después de compilarse. No se firmó ninguno.");
+                    + "hash SHA-256: fue alterado despues de compilarse. No se firmo ninguno.");
         }
         return pdf;
     }

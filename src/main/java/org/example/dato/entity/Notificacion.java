@@ -6,7 +6,7 @@ import org.example.dato.enums.TipoNotificacion;
 
 import java.time.LocalDateTime;
 
-// RF-19: aviso para un usuario; leida = la vio en el sistema, enviada = se le mandó por correo
+// RF-19: aviso para un usuario; leida = la vio en el sistema, enviada = se le mando por correo
 @Setter
 @Getter
 public class Notificacion {

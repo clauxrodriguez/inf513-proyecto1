@@ -13,7 +13,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// trg_observacion completa registrado_por (usuario de la sesión) y fecha_subsanacion; trg_aud_observacion audita
+// trg_observacion completa registrado_por (usuario de la sesion) y fecha_subsanacion; trg_aud_observacion audita
 public class ObservacionDato {
 
     private static final String COLUMNAS = "id, tramite_id, tramite_documento_id, tipo, descripcion, estado, "

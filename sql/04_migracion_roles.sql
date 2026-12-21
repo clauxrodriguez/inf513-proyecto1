@@ -1,13 +1,13 @@
--- CU1 / RF-01: reorganización de roles, para una base creada antes de este cambio.
+-- CU1 / RF-01: reorganizacion de roles, para una base creada antes de este cambio.
 --   DOCENTE    -> SUPLENTE   (Decano que suple al Vicerrector/a, Art. 46)
 --   VENTANILLA -> RECEPCION
 --   ENCARGADO  -> eliminado: sus usuarios y funciones pasan a RECEPCION
--- PostgreSQL no permite quitar un valor de un ENUM, así que el tipo se vuelve a crear.
--- La bitácora guarda el rol como texto ANTES del cambio: los registros antiguos conservan el rol que
--- tenían (ENCARGADO, VENTANILLA, DOCENTE) y la cadena de hash sigue íntegra (fn_verificar_bitacora).
+-- PostgreSQL no permite quitar un valor de un ENUM, asi que el tipo se vuelve a crear.
+-- La bitacora guarda el rol como texto ANTES del cambio: los registros antiguos conservan el rol que
+-- tenian (ENCARGADO, VENTANILLA, DOCENTE) y la cadena de hash sigue integra (fn_verificar_bitacora).
 BEGIN;
 
--- 0. SUPLENTE exigirá cargo DECANO (Art. 46): se detiene si hay un DOCENTE que no lo cumple
+-- 0. SUPLENTE exigira cargo DECANO (Art. 46): se detiene si hay un DOCENTE que no lo cumple
 DO $$
 DECLARE v_lista TEXT;
 BEGIN
@@ -18,7 +18,7 @@ BEGIN
     END IF;
 END $$;
 
--- 1. Bitácora: el rol pasa a texto (mismo texto => mismos hashes)
+-- 1. Bitacora: el rol pasa a texto (mismo texto => mismos hashes)
 ALTER TABLE bitacora ALTER COLUMN rol TYPE VARCHAR(30) USING rol::TEXT;
 
 -- 2. Nuevo tipo rol_usuario
@@ -92,7 +92,7 @@ BEGIN
     ON CONFLICT DO NOTHING;
     IF TG_OP = 'INSERT' THEN
         PERFORM fn_notificar_rol('RECEPCION', NEW.id, 'PENDIENTE_REVISION',
-                                 'Nuevo trámite ' || NEW.codigo || ' pendiente de revisión de requisitos');
+                                 'Nuevo tramite ' || NEW.codigo || ' pendiente de revision de requisitos');
     END IF;
     RETURN NULL;
 END $$;
@@ -118,18 +118,18 @@ BEGIN
             v_autoridad := fn_autoridad_vigente();
             IF v_autoridad IS NOT NULL THEN
                 INSERT INTO notificacion(usuario_id, tramite_id, tipo, mensaje)
-                VALUES (v_autoridad, NEW.id, 'PENDIENTE_FIRMA', 'Trámite ' || NEW.codigo || ' pendiente de firma digital');
+                VALUES (v_autoridad, NEW.id, 'PENDIENTE_FIRMA', 'Tramite ' || NEW.codigo || ' pendiente de firma digital');
             END IF;
         ELSIF NEW.estado = 'DERIVADO_RECTORADO' THEN
             PERFORM fn_notificar_rol('RECTORADO', NEW.id, 'PENDIENTE_RECTORADO',
-                                     'Trámite ' || NEW.codigo || ' pendiente de sello institucional final');
+                                     'Tramite ' || NEW.codigo || ' pendiente de sello institucional final');
         ELSIF NEW.estado = 'EN_REVISION' AND OLD.estado = 'OBSERVADO' THEN
             PERFORM fn_notificar_rol('RECEPCION', NEW.id, 'PENDIENTE_REVISION',
-                                     'Trámite ' || NEW.codigo || ' subsanado: pendiente de nueva revisión');
+                                     'Tramite ' || NEW.codigo || ' subsanado: pendiente de nueva revision');
         END IF;
         INSERT INTO notificacion(usuario_id, tramite_id, tipo, mensaje)
         VALUES (NEW.solicitante_id, NEW.id, 'CAMBIO_ESTADO',
-                'Su trámite ' || NEW.codigo || ' cambió a: ' || fn_estado_nombre(NEW.estado));
+                'Su tramite ' || NEW.codigo || ' cambio a: ' || fn_estado_nombre(NEW.estado));
     END IF;
     RETURN NULL;
 END $$;
@@ -147,7 +147,7 @@ BEGIN
     ), avisos AS (
         INSERT INTO notificacion(usuario_id, tramite_id, tipo, mensaje)
         SELECT u.id, a.tramite_id, 'ALERTA_SLA',
-               'Alerta ' || a.tipo || ' de 72 h hábiles en el trámite ' || t.codigo
+               'Alerta ' || a.tipo || ' de 72 h habiles en el tramite ' || t.codigo
           FROM nuevas a JOIN tramite t ON t.id = a.tramite_id
           JOIN usuario u ON u.rol = 'RECEPCION' AND u.activo
     )
@@ -155,7 +155,7 @@ BEGIN
     RETURN n;
 END $$;
 
--- 6. Constancia en la bitácora (ALTER TABLE no dispara la auditoría de usuario)
+-- 6. Constancia en la bitacora (ALTER TABLE no dispara la auditoria de usuario)
 SELECT fn_registrar_bitacora(NULL, 'MIGRACION_ROLES', 'usuario', NULL,
        jsonb_build_object('DOCENTE', 'SUPLENTE', 'VENTANILLA', 'RECEPCION', 'ENCARGADO', 'RECEPCION'));
 

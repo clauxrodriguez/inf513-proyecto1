@@ -14,7 +14,7 @@ import java.time.LocalDate;
 
 /*
  * trg_descuento calcula financiamiento (RN-02 / RN-03) en cada INSERT o UPDATE y
- * trg_descuento_observar registra la observación FUERA_DE_PLAZO si queda SIN_FINANCIAMIENTO.
+ * trg_descuento_observar registra la observacion FUERA_DE_PLAZO si queda SIN_FINANCIAMIENTO.
  */
 public class SolicitudDescuentoDato {
 
@@ -64,7 +64,7 @@ public class SolicitudDescuentoDato {
         }
     }
 
-    // Sección III: constancia de entrega; trg_descuento valida beneficio vigente, trámite concluido y entrega única
+    // Seccion III: constancia de entrega; trg_descuento valida beneficio vigente, tramite concluido y entrega unica
     public SolicitudDescuento registrarEntrega(Integer tramiteId, String nroFormulario) throws SQLException {
         String sql = "UPDATE solicitud_descuento SET nro_formulario_emitido = ?, fecha_entrega = CURRENT_DATE "
                 + "WHERE tramite_id = ? RETURNING " + COLUMNAS;

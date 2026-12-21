@@ -3,7 +3,7 @@ package org.example.dato.entity;
 import lombok.Getter;
 import lombok.Setter;
 
-// RF-06 / RN-04: fila de v_ruta_documento (origen del documento y un eslabón de su cadena de firmas)
+// RF-06 / RN-04: fila de v_ruta_documento (origen del documento y un eslabon de su cadena de firmas)
 @Setter
 @Getter
 public class RutaDocumento {

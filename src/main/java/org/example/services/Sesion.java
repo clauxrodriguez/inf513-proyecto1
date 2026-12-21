@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Contexto del comando que se está procesando: quién lo envió y qué archivos adjuntó.
+ * Contexto del comando que se esta procesando: quien lo envio y que archivos adjunto.
  * Route lo fija al identificar al remitente y lo limpia al terminar; ConexionDB publica el usuario en
- * PostgreSQL (app.usuario_id) para que la bitácora, registrado_por y responsable_id lo registren.
+ * PostgreSQL (app.usuario_id) para que la bitacora, registrado_por y responsable_id lo registren.
  */
 public final class Sesion {
 
@@ -55,7 +55,7 @@ public final class Sesion {
         return ADJUNTOS.get();
     }
 
-    /** Agrega un archivo a la respuesta que se enviará al remitente. */
+    /** Agrega un archivo a la respuesta que se enviara al remitente. */
     public static void adjuntarRespuesta(Adjunto adjunto) {
         RESPUESTA.get().add(adjunto);
     }

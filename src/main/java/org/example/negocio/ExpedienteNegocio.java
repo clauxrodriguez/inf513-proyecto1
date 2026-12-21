@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// CU3 - RF-05: compilación del expediente en un único PDF con foliación continua
+// CU3 - RF-05: compilacion del expediente en un unico PDF con foliacion continua
 public class ExpedienteNegocio {
 
     private final ExpedienteDato expedienteDato;
@@ -101,10 +101,10 @@ public class ExpedienteNegocio {
         }
 
         String detalle = tramite.getTipo() == TipoTramite.LEGALIZACION
-                ? documentoNegocio.tabla("Foliación de los documentos", documentoDato.listarPorTramite(tramite.getId()))
+                ? documentoNegocio.tabla("Foliacion de los documentos", documentoDato.listarPorTramite(tramite.getId()))
                 : "";
-        return Html.exito("Expediente " + tramite.getCodigo() + " compilado: versión " + registrado.getVersion()
-                + ", " + totalFojas + " fojas con foliación continua.")
+        return Html.exito("Expediente " + tramite.getCodigo() + " compilado: version " + registrado.getVersion()
+                + ", " + totalFojas + " fojas con foliacion continua.")
                 + tabla("Expediente vigente", List.of(registrado)) + detalle;
     }
 
@@ -114,22 +114,22 @@ public class ExpedienteNegocio {
         List<TramiteDocumento> documentos = documentoDato.listarPorTramite(tramite.getId()).stream()
                 .filter(d -> d.getEstado() != EstadoDocumento.RECHAZADO).toList();
         if (documentos.isEmpty()) {
-            throw new IllegalStateException("El trámite no tiene documentos vigentes para compilar.");
+            throw new IllegalStateException("El tramite no tiene documentos vigentes para compilar.");
         }
         List<String> sinPdf = documentos.stream().filter(d -> !almacen.existe(d.getArchivoRuta()))
                 .map(d -> String.valueOf(d.getId())).toList();
         if (!sinPdf.isEmpty()) {
             throw new IllegalStateException("Falta el PDF de los documentos " + String.join(", ", sinPdf)
-                    + " (adjúntelo con PDFDOCTRAMITE).");
+                    + " (adjuntelo con PDFDOCTRAMITE).");
         }
         List<byte[]> partes = new ArrayList<>();
         for (TramiteDocumento d : documentos) {
             byte[] contenido = leer(d.getArchivoRuta());
-            // La foliación del PDF debe coincidir con folio_inicio / folio_fin de cada documento
+            // La foliacion del PDF debe coincidir con folio_inicio / folio_fin de cada documento
             int paginas = pdfService.contarPaginas(contenido, "documento " + d.getId());
             if (paginas != d.getCantidadPaginas()) {
                 throw new IllegalStateException("El PDF del documento " + d.getId() + " tiene " + paginas
-                        + " páginas, pero se declararon " + d.getCantidadPaginas() + ".");
+                        + " paginas, pero se declararon " + d.getCantidadPaginas() + ".");
             }
             partes.add(contenido);
         }
@@ -140,7 +140,7 @@ public class ExpedienteNegocio {
         List<Adjunto> pdfs = Sesion.pdfs();
         if (pdfs.isEmpty()) {
             throw new IllegalArgumentException("Adjunte al correo los PDF del legajo (carta, formulario, fotocopia "
-                    + "del Avance Académico e inscripción GRL), en ese orden.");
+                    + "del Avance Academico e inscripcion GRL), en ese orden.");
         }
         pdfs.forEach(p -> pdfService.contarPaginas(p.contenido(), p.nombre()));
         return pdfs.stream().map(Adjunto::contenido).toList();
@@ -156,15 +156,15 @@ public class ExpedienteNegocio {
 
     private String tabla(String titulo, List<Expediente> expedientes) throws SQLException {
         if (expedientes.isEmpty()) {
-            return Html.exito(titulo + ": el expediente aún no fue compilado.");
+            return Html.exito(titulo + ": el expediente aun no fue compilado.");
         }
         Map<Integer, String> usuarios = usuarioDato.listar().stream()
                 .collect(Collectors.toMap(Usuario::getId, u -> u.getNombres() + " " + u.getApellidos()));
         List<List<Object>> filas = expedientes.stream()
                 .map(e -> Arrays.<Object>asList(e.getVersion(), e.getTotalFojas(), e.getHashSha256(), e.getRutaPdf(),
                         e.getCompiladoPor() == null ? null : usuarios.get(e.getCompiladoPor()),
-                        e.isVigente() ? "Sí" : "No"))
+                        e.isVigente() ? "Si" : "No"))
                 .toList();
-        return Html.tabla(titulo, List.of("Versión", "Fojas", "SHA-256", "Archivo", "Compilado por", "Vigente"), filas);
+        return Html.tabla(titulo, List.of("Version", "Fojas", "SHA-256", "Archivo", "Compilado por", "Vigente"), filas);
     }
 }

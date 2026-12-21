@@ -81,7 +81,7 @@ public class CarreraNegocio {
                 .map(c -> Arrays.<Object>asList(c.getId(), c.getCodigo(), c.getNombre(),
                         facultades.get(c.getFacultadId())))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Código", "Nombre", "Facultad"), filas);
+        return Html.tabla(titulo, List.of("ID", "Codigo", "Nombre", "Facultad"), filas);
     }
 
     // ===================== OPERACIONES =====================
@@ -91,7 +91,7 @@ public class CarreraNegocio {
         validarFacultad(facultadId);
 
         if (carreraDato.buscarPorCodigo(carrera.getCodigo()) != null) {
-            throw new IllegalArgumentException("Ya existe una carrera con el código '" + carrera.getCodigo() + "'.");
+            throw new IllegalArgumentException("Ya existe una carrera con el codigo '" + carrera.getCodigo() + "'.");
         }
         return carreraDato.guardar(carrera);
     }
@@ -104,7 +104,7 @@ public class CarreraNegocio {
 
         Carrera mismoCodigo = carreraDato.buscarPorCodigo(carrera.getCodigo());
         if (mismoCodigo != null && !mismoCodigo.getId().equals(id)) {
-            throw new IllegalArgumentException("Ya existe otra carrera con el código '" + carrera.getCodigo() + "'.");
+            throw new IllegalArgumentException("Ya existe otra carrera con el codigo '" + carrera.getCodigo() + "'.");
         }
         carreraDato.actualizar(carrera);
         return carrera;
@@ -113,14 +113,14 @@ public class CarreraNegocio {
     public void eliminar(Integer id) throws SQLException {
         obtener(id);
         if (carreraDato.tieneReferencias(id)) {
-            throw new IllegalStateException("No se puede eliminar la carrera: tiene usuarios o trámites asociados.");
+            throw new IllegalStateException("No se puede eliminar la carrera: tiene usuarios o tramites asociados.");
         }
         carreraDato.eliminar(id);
     }
 
     public Carrera obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id de la carrera debe ser un número positivo.");
+            throw new IllegalArgumentException("El id de la carrera debe ser un numero positivo.");
         }
         Carrera carrera = carreraDato.buscarPorId(id);
         if (carrera == null) {
@@ -130,10 +130,10 @@ public class CarreraNegocio {
     }
 
     public Carrera obtenerPorCodigo(String codigo) throws SQLException {
-        String codigoLimpio = requerido(codigo, "código", MAX_CODIGO).toUpperCase();
+        String codigoLimpio = requerido(codigo, "codigo", MAX_CODIGO).toUpperCase();
         Carrera carrera = carreraDato.buscarPorCodigo(codigoLimpio);
         if (carrera == null) {
-            throw new IllegalArgumentException("No existe una carrera con el código '" + codigoLimpio + "'.");
+            throw new IllegalArgumentException("No existe una carrera con el codigo '" + codigoLimpio + "'.");
         }
         return carrera;
     }
@@ -150,7 +150,7 @@ public class CarreraNegocio {
 
     private Carrera construir(String codigo, String nombre, Integer facultadId) {
         Carrera carrera = new Carrera();
-        carrera.setCodigo(requerido(codigo, "código", MAX_CODIGO).toUpperCase());
+        carrera.setCodigo(requerido(codigo, "codigo", MAX_CODIGO).toUpperCase());
         carrera.setNombre(requerido(nombre, "nombre", MAX_NOMBRE));
         carrera.setFacultadId(facultadId);
         return carrera;

@@ -49,7 +49,7 @@ public class CatalogoFirmaPrecedenteNegocio {
     // LISFIRMAPREC[]  o  LISFIRMAPREC[catalogo_documento_id]  o  LISFIRMAPREC["codigo_documento"]
     public String listar(LinkedList<String> parametros) throws SQLException {
         if (parametros.isEmpty()) {
-            return tabla("Firmas precedentes del catálogo", listar());
+            return tabla("Firmas precedentes del catalogo", listar());
         }
         Parametros.validarCantidad(parametros, 1,
                 "LISFIRMAPREC[]  o  LISFIRMAPREC[catalogo_documento_id]  o  LISFIRMAPREC[\"codigo_documento\"]");
@@ -96,7 +96,7 @@ public class CatalogoFirmaPrecedenteNegocio {
                 .collect(Collectors.toMap(UnidadOrigen::getId, UnidadOrigen::getNombre));
         List<List<Object>> filas = firmas.stream()
                 .map(f -> Arrays.<Object>asList(f.getId(), documentos.get(f.getCatalogoDocumentoId()), f.getOrden(),
-                        unidades.get(f.getUnidadId()), f.getCargoFirmante(), f.isRequiereSello() ? "Sí" : "No"))
+                        unidades.get(f.getUnidadId()), f.getCargoFirmante(), f.isRequiereSello() ? "Si" : "No"))
                 .toList();
         return Html.tabla(titulo, List.of("ID", "Documento", "Orden", "Unidad", "Cargo firmante", "Requiere sello"),
                 filas);
@@ -130,7 +130,7 @@ public class CatalogoFirmaPrecedenteNegocio {
 
     public CatalogoFirmaPrecedente obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id de la firma precedente debe ser un número positivo.");
+            throw new IllegalArgumentException("El id de la firma precedente debe ser un numero positivo.");
         }
         CatalogoFirmaPrecedente firma = firmaDato.buscarPorId(id);
         if (firma == null) {
@@ -154,7 +154,7 @@ public class CatalogoFirmaPrecedenteNegocio {
         }
     }
 
-    // UNIQUE (catalogo_documento_id, orden): cada posición de la cadena es única por documento
+    // UNIQUE (catalogo_documento_id, orden): cada posicion de la cadena es unica por documento
     private void validarOrdenLibre(CatalogoFirmaPrecedente firma, Integer idActual) throws SQLException {
         CatalogoFirmaPrecedente ocupado =
                 firmaDato.buscarPorDocumentoYOrden(firma.getCatalogoDocumentoId(), firma.getOrden());
@@ -167,7 +167,7 @@ public class CatalogoFirmaPrecedenteNegocio {
     private CatalogoDocumento obtenerDocumento(Integer id) throws SQLException {
         CatalogoDocumento documento = catalogoDocumentoDato.buscarPorId(id);
         if (documento == null) {
-            throw new IllegalArgumentException("No existe un documento en el catálogo con id " + id + ".");
+            throw new IllegalArgumentException("No existe un documento en el catalogo con id " + id + ".");
         }
         return documento;
     }
@@ -176,7 +176,7 @@ public class CatalogoFirmaPrecedenteNegocio {
         String codigoLimpio = codigo == null ? "" : codigo.trim().toUpperCase();
         CatalogoDocumento documento = catalogoDocumentoDato.buscarPorCodigo(codigoLimpio);
         if (documento == null) {
-            throw new IllegalArgumentException("No existe un documento con el código '" + codigoLimpio + "'.");
+            throw new IllegalArgumentException("No existe un documento con el codigo '" + codigoLimpio + "'.");
         }
         return documento;
     }
@@ -184,7 +184,7 @@ public class CatalogoFirmaPrecedenteNegocio {
     private CatalogoFirmaPrecedente construir(Integer catalogoDocumentoId, int orden, Integer unidadId,
                                               String cargoFirmante, boolean requiereSello) {
         if (orden <= 0) {
-            throw new IllegalArgumentException("El orden debe ser un número entero mayor a 0.");
+            throw new IllegalArgumentException("El orden debe ser un numero entero mayor a 0.");
         }
         CatalogoFirmaPrecedente firma = new CatalogoFirmaPrecedente();
         firma.setCatalogoDocumentoId(catalogoDocumentoId);

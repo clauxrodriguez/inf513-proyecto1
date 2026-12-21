@@ -23,7 +23,7 @@ public class Almacen {
                 props.load(input);
             }
         } catch (IOException e) {
-            System.out.println("No se pudo leer config.properties para el almacén: " + e.getMessage());
+            System.out.println("No se pudo leer config.properties para el almacen: " + e.getMessage());
         }
         this.base = Paths.get(props.getProperty("almacen.dir", "almacen")).toAbsolutePath().normalize();
     }

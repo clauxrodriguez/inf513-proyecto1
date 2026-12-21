@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 public class SemaforoSla {
 
     private Integer tramiteId;
+    private Integer slaConfigId;
     private String codigo;
     private TipoTramite tipo;
     private EstadoTramite estado;

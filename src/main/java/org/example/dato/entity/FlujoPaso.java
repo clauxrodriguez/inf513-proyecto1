@@ -19,5 +19,5 @@ public class FlujoPaso {
     private String descripcion;
     private String firmaRequerida;
     private String selloRequerido;
-    private EstadoTramite estadoAsociado;  // null = paso externo, no lo cumple ningún estado del sistema
+    private EstadoTramite estadoAsociado;  // null = paso externo, no lo cumple ningun estado del sistema
 }

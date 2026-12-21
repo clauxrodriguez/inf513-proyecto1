@@ -17,24 +17,24 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
-/** RF-05: lectura, unión y foliación de PDFs del expediente. */
+/** RF-05: lectura, union y foliacion de PDFs del expediente. */
 public class PdfService {
 
     private static final float TAMANIO_FOLIO = 10f;
     private static final float MARGEN = 20f;
 
-    /** Número de páginas; IllegalArgumentException si no es un PDF legible. */
+    /** Numero de paginas; IllegalArgumentException si no es un PDF legible. */
     public int contarPaginas(byte[] pdf, String nombre) {
         try (PDDocument documento = Loader.loadPDF(pdf)) {
             return documento.getNumberOfPages();
         } catch (IOException e) {
-            throw new IllegalArgumentException("El archivo '" + nombre + "' no es un PDF válido o está protegido.");
+            throw new IllegalArgumentException("El archivo '" + nombre + "' no es un PDF valido o esta protegido.");
         }
     }
 
     /**
-     * Une los PDFs en el orden dado y estampa la foliación continua ("Foja N") en la esquina inferior
-     * derecha de cada página, empezando en 1.
+     * Une los PDFs en el orden dado y estampa la foliacion continua ("Foja N") en la esquina inferior
+     * derecha de cada pagina, empezando en 1.
      */
     public byte[] compilar(List<byte[]> partes) throws IOException {
         List<PDDocument> fuentes = new ArrayList<>();
@@ -57,14 +57,14 @@ public class PdfService {
     }
 
     /**
-     * RF-12: copia de las páginas desde..hasta (1 = primera) para previsualizar un legajo extenso sin descargarlo
+     * RF-12: copia de las paginas desde..hasta (1 = primera) para previsualizar un legajo extenso sin descargarlo
      * completo. La copia no conserva la firma digital: es solo para lectura.
      */
     public byte[] extraerPaginas(byte[] pdf, int desde, int hasta) throws IOException {
         try (PDDocument origen = Loader.loadPDF(pdf); PDDocument destino = new PDDocument()) {
             int total = origen.getNumberOfPages();
             if (desde < 1 || hasta < desde || hasta > total) {
-                throw new IllegalArgumentException("Rango de páginas inválido: " + desde + "-" + hasta
+                throw new IllegalArgumentException("Rango de paginas invalido: " + desde + "-" + hasta
                         + " (el expediente tiene " + total + " fojas).");
             }
             for (int i = desde - 1; i < hasta; i++) {

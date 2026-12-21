@@ -27,7 +27,7 @@
             <artifactId>javax.mail</artifactId>
             <version>1.6.2</version>
         </dependency>
-        <!-- RF-05: unión de PDFs, foliación y lectura de páginas del expediente -->
+        <!-- RF-05: union de PDFs, foliacion y lectura de paginas del expediente -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
@@ -39,7 +39,7 @@
             <artifactId>xmpbox</artifactId>
             <version>3.0.3</version>
         </dependency>
-        <!-- RF-15: código QR de verificación del certificado -->
+        <!-- RF-15: codigo QR de verificacion del certificado -->
         <dependency>
             <groupId>com.google.zxing</groupId>
             <artifactId>core</artifactId>
@@ -62,7 +62,7 @@
     <build>
         <plugins>
             <!-- Desde JDK 23 javac ya no ejecuta procesadores de anotaciones del classpath:
-                 hay que declarar Lombok explícitamente para que genere getters/setters. -->
+                 hay que declarar Lombok explicitamente para que genere getters/setters. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

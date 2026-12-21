@@ -12,7 +12,7 @@ import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
-// RF-07 / RN-05: requisitos que se copian a cada trámite al crearlo (trg_tramite_despues_insert)
+// RF-07 / RN-05: requisitos que se copian a cada tramite al crearlo (trg_tramite_despues_insert)
 public class RequisitoNegocio {
 
     private static final int MAX_CODIGO = 30;
@@ -39,10 +39,10 @@ public class RequisitoNegocio {
     // LISREQUISITO[]  o  LISREQUISITO["tipo"]
     public String listar(LinkedList<String> parametros) throws SQLException {
         if (parametros.isEmpty()) {
-            return tabla("Requisitos por tipo de trámite", listar());
+            return tabla("Requisitos por tipo de tramite", listar());
         }
         Parametros.validarCantidad(parametros, 1, "LISREQUISITO[]  o  LISREQUISITO[\"tipo\"]");
-        TipoTramite tipo = Parametros.parsearEnum(TipoTramite.class, parametros.getFirst(), "tipo de trámite");
+        TipoTramite tipo = Parametros.parsearEnum(TipoTramite.class, parametros.getFirst(), "tipo de tramite");
         return tabla("Requisitos de " + tipo, requisitoDato.listarPorTipo(tipo));
     }
 
@@ -55,7 +55,7 @@ public class RequisitoNegocio {
     // REGREQUISITO["tipo","codigo","descripcion",obligatorio,"pais_aplica"]
     public String registrar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 5, FORMATO_REG);
-        Requisito requisito = registrar(Parametros.parsearEnum(TipoTramite.class, parametros.get(0), "tipo de trámite"),
+        Requisito requisito = registrar(Parametros.parsearEnum(TipoTramite.class, parametros.get(0), "tipo de tramite"),
                 parametros.get(1), parametros.get(2), Parametros.parsearBooleano(parametros.get(3)), parametros.get(4));
         return tabla("Requisito registrado correctamente", List.of(requisito));
     }
@@ -64,9 +64,9 @@ public class RequisitoNegocio {
     public String modificar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 6, FORMATO_MOD);
         Requisito requisito = modificar(Parametros.parsearId(parametros.get(0)),
-                Parametros.parsearEnum(TipoTramite.class, parametros.get(1), "tipo de trámite"),
+                Parametros.parsearEnum(TipoTramite.class, parametros.get(1), "tipo de tramite"),
                 parametros.get(2), parametros.get(3), Parametros.parsearBooleano(parametros.get(4)), parametros.get(5));
-        return tabla("Requisito modificado correctamente (aplica a los trámites que se registren desde ahora)",
+        return tabla("Requisito modificado correctamente (aplica a los tramites que se registren desde ahora)",
                 List.of(requisito));
     }
 
@@ -84,9 +84,9 @@ public class RequisitoNegocio {
         }
         List<List<Object>> filas = requisitos.stream()
                 .map(r -> Arrays.<Object>asList(r.getId(), r.getTipo(), r.getCodigo(), r.getDescripcion(),
-                        r.isObligatorio() ? "Sí" : "No", r.getPaisAplica() == null ? "Todos" : r.getPaisAplica()))
+                        r.isObligatorio() ? "Si" : "No", r.getPaisAplica() == null ? "Todos" : r.getPaisAplica()))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Tipo", "Código", "Descripción", "Obligatorio", "País"), filas);
+        return Html.tabla(titulo, List.of("ID", "Tipo", "Codigo", "Descripcion", "Obligatorio", "Pais"), filas);
     }
 
     // ===================== OPERACIONES =====================
@@ -108,11 +108,11 @@ public class RequisitoNegocio {
         return requisito;
     }
 
-    // Si ya se asignó a trámites se conserva: su verificación forma parte del historial del trámite
+    // Si ya se asigno a tramites se conserva: su verificacion forma parte del historial del tramite
     public void eliminar(Integer id) throws SQLException {
         obtener(id);
         if (requisitoDato.tieneReferencias(id)) {
-            throw new IllegalStateException("No se puede eliminar el requisito: ya fue asignado a trámites. "
+            throw new IllegalStateException("No se puede eliminar el requisito: ya fue asignado a tramites. "
                     + "Puede marcarlo como no obligatorio con MODREQUISITO.");
         }
         requisitoDato.eliminar(id);
@@ -120,7 +120,7 @@ public class RequisitoNegocio {
 
     public Requisito obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id del requisito debe ser un número positivo.");
+            throw new IllegalArgumentException("El id del requisito debe ser un numero positivo.");
         }
         Requisito requisito = requisitoDato.buscarPorId(id);
         if (requisito == null) {
@@ -137,7 +137,7 @@ public class RequisitoNegocio {
     private void validarCodigoLibre(Requisito requisito, Integer idActual) throws SQLException {
         Requisito mismo = requisitoDato.buscarPorTipoYCodigo(requisito.getTipo(), requisito.getCodigo());
         if (mismo != null && !mismo.getId().equals(idActual)) {
-            throw new IllegalArgumentException("Ya existe un requisito " + requisito.getTipo() + " con el código '"
+            throw new IllegalArgumentException("Ya existe un requisito " + requisito.getTipo() + " con el codigo '"
                     + requisito.getCodigo() + "'.");
         }
     }
@@ -145,19 +145,19 @@ public class RequisitoNegocio {
     private Requisito construir(TipoTramite tipo, String codigo, String descripcion, boolean obligatorio,
                                 String paisAplica) {
         if (tipo == null) {
-            throw new IllegalArgumentException("El tipo de trámite es obligatorio.");
+            throw new IllegalArgumentException("El tipo de tramite es obligatorio.");
         }
         Requisito requisito = new Requisito();
         requisito.setTipo(tipo);
-        requisito.setCodigo(requerido(codigo, "código", MAX_CODIGO).toUpperCase());
-        requisito.setDescripcion(requerido(descripcion, "descripción", MAX_DESCRIPCION));
+        requisito.setCodigo(requerido(codigo, "codigo", MAX_CODIGO).toUpperCase());
+        requisito.setDescripcion(requerido(descripcion, "descripcion", MAX_DESCRIPCION));
         requisito.setObligatorio(obligatorio);
 
-        // El trigger del trámite guarda el país en mayúsculas y lo compara por igualdad
-        String pais = opcional(paisAplica, "país", MAX_PAIS);
+        // El trigger del tramite guarda el pais en mayusculas y lo compara por igualdad
+        String pais = opcional(paisAplica, "pais", MAX_PAIS);
         if (pais != null && tipo == TipoTramite.DESCUENTO_DIPLOMADO) {
-            throw new IllegalArgumentException("Los requisitos de DESCUENTO_DIPLOMADO no dependen del país: "
-                    + "ese trámite siempre es NACIONAL.");
+            throw new IllegalArgumentException("Los requisitos de DESCUENTO_DIPLOMADO no dependen del pais: "
+                    + "ese tramite siempre es NACIONAL.");
         }
         requisito.setPaisAplica(pais == null ? null : pais.toUpperCase());
         return requisito;

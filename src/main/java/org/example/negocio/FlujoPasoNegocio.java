@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// RF-06: pasos de la guía procesal de cada tipo de trámite (Flujo A y Flujo B)
+// RF-06: pasos de la guia procesal de cada tipo de tramite (Flujo A y Flujo B)
 public class FlujoPasoNegocio {
 
     private static final int MAX_NOMBRE = 150;
@@ -47,10 +47,10 @@ public class FlujoPasoNegocio {
     // LISFLUJOPASO[]  o  LISFLUJOPASO["tipo"]
     public String listar(LinkedList<String> parametros) throws SQLException {
         if (parametros.isEmpty()) {
-            return tabla("Pasos del flujo de trámites", listar());
+            return tabla("Pasos del flujo de tramites", listar());
         }
         Parametros.validarCantidad(parametros, 1, "LISFLUJOPASO[]  o  LISFLUJOPASO[\"tipo\"]");
-        TipoTramite tipo = Parametros.parsearEnum(TipoTramite.class, parametros.getFirst(), "tipo de trámite");
+        TipoTramite tipo = Parametros.parsearEnum(TipoTramite.class, parametros.getFirst(), "tipo de tramite");
         return tabla("Flujo de " + tipo, flujoPasoDato.listarPorTipo(tipo));
     }
 
@@ -95,7 +95,7 @@ public class FlujoPasoNegocio {
                         p.getNombre(), p.getDescripcion(), p.getFirmaRequerida(), p.getSelloRequerido(),
                         p.getEstadoAsociado() == null ? "Externo" : p.getEstadoAsociado()))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Tipo", "Destino", "Orden", "Unidad", "Paso", "Descripción",
+        return Html.tabla(titulo, List.of("ID", "Tipo", "Destino", "Orden", "Unidad", "Paso", "Descripcion",
                 "Firma requerida", "Sello requerido", "Estado asociado"), filas);
     }
 
@@ -114,7 +114,7 @@ public class FlujoPasoNegocio {
         return paso;
     }
 
-    // Ninguna tabla referencia a flujo_paso: la guía y v_tramite_flujo se recalculan al consultarlas
+    // Ninguna tabla referencia a flujo_paso: la guia y v_tramite_flujo se recalculan al consultarlas
     public void eliminar(Integer id) throws SQLException {
         obtener(id);
         flujoPasoDato.eliminar(id);
@@ -122,7 +122,7 @@ public class FlujoPasoNegocio {
 
     public FlujoPaso obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id del paso debe ser un número positivo.");
+            throw new IllegalArgumentException("El id del paso debe ser un numero positivo.");
         }
         FlujoPaso paso = flujoPasoDato.buscarPorId(id);
         if (paso == null) {
@@ -143,19 +143,19 @@ public class FlujoPasoNegocio {
         // CHECK de tramite: el descuento de diplomado solo es NACIONAL y nunca pasa por Rectorado
         if (paso.getTipo() == TipoTramite.DESCUENTO_DIPLOMADO) {
             if (paso.getDestino() == DestinoTramite.EXTERIOR) {
-                throw new IllegalArgumentException("El trámite DESCUENTO_DIPLOMADO no tiene destino EXTERIOR.");
+                throw new IllegalArgumentException("El tramite DESCUENTO_DIPLOMADO no tiene destino EXTERIOR.");
             }
             if (paso.getEstadoAsociado() == EstadoTramite.DERIVADO_RECTORADO) {
-                throw new IllegalArgumentException("El trámite DESCUENTO_DIPLOMADO no se deriva a Rectorado.");
+                throw new IllegalArgumentException("El tramite DESCUENTO_DIPLOMADO no se deriva a Rectorado.");
             }
         }
-        // Solo los trámites EXTERIOR pasan por DERIVADO_RECTORADO: en otro destino el paso nunca se completaría
+        // Solo los tramites EXTERIOR pasan por DERIVADO_RECTORADO: en otro destino el paso nunca se completaria
         if (paso.getEstadoAsociado() == EstadoTramite.DERIVADO_RECTORADO
                 && paso.getDestino() != DestinoTramite.EXTERIOR) {
             throw new IllegalArgumentException("Un paso con estado DERIVADO_RECTORADO debe tener destino EXTERIOR.");
         }
-        // v_tramite_flujo marca un paso completado cuando el trámite alcanza su estado en el orden del flujo;
-        // OBSERVADO y RECHAZADO son desvíos, no hitos del avance
+        // v_tramite_flujo marca un paso completado cuando el tramite alcanza su estado en el orden del flujo;
+        // OBSERVADO y RECHAZADO son desvios, no hitos del avance
         if (paso.getEstadoAsociado() == EstadoTramite.OBSERVADO
                 || paso.getEstadoAsociado() == EstadoTramite.RECHAZADO) {
             throw new IllegalArgumentException("El estado asociado no puede ser " + paso.getEstadoAsociado()
@@ -170,22 +170,22 @@ public class FlujoPasoNegocio {
         }
     }
 
-    // Lee los 9 campos del paso a partir de la posición indicada
+    // Lee los 9 campos del paso a partir de la posicion indicada
     private FlujoPaso construir(LinkedList<String> p, int i) {
         FlujoPaso paso = new FlujoPaso();
-        paso.setTipo(Parametros.parsearEnum(TipoTramite.class, p.get(i), "tipo de trámite"));
+        paso.setTipo(Parametros.parsearEnum(TipoTramite.class, p.get(i), "tipo de tramite"));
         paso.setDestino(parsearDestino(p.get(i + 1)));
         paso.setOrden(Parametros.parsearEnteroPositivo(p.get(i + 2), "orden"));
         paso.setUnidadId(Parametros.parsearId(p.get(i + 3)));
         paso.setNombre(requerido(p.get(i + 4), "nombre", MAX_NOMBRE));
-        paso.setDescripcion(opcional(p.get(i + 5), "descripción", MAX_DESCRIPCION));
+        paso.setDescripcion(opcional(p.get(i + 5), "descripcion", MAX_DESCRIPCION));
         paso.setFirmaRequerida(opcional(p.get(i + 6), "firma requerida", MAX_FIRMA_SELLO));
         paso.setSelloRequerido(opcional(p.get(i + 7), "sello requerido", MAX_FIRMA_SELLO));
         paso.setEstadoAsociado(Parametros.parsearEnumOpcional(EstadoTramite.class, p.get(i + 8), "estado asociado"));
         return paso;
     }
 
-    // Vacío o AMBOS = el paso aplica a los dos destinos
+    // Vacio o AMBOS = el paso aplica a los dos destinos
     private DestinoTramite parsearDestino(String valor) {
         if (valor == null || valor.isBlank() || "AMBOS".equalsIgnoreCase(valor.trim())) {
             return null;

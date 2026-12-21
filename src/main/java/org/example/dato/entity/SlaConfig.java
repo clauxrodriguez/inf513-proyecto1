@@ -6,7 +6,7 @@ import org.example.dato.enums.TipoTramite;
 
 import java.math.BigDecimal;
 
-// RF-17: plazo en horas hábiles por tipo de trámite (tipo NULL = configuración general)
+// RF-17: plazo en horas habiles por tipo de tramite (tipo NULL = configuracion general)
 @Setter
 @Getter
 public class SlaConfig {

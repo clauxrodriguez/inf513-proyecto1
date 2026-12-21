@@ -5,7 +5,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-// Requisito asignado a un trámite, con los datos del catálogo para mostrarlo
+// Requisito asignado a un tramite, con los datos del catalogo para mostrarlo
 @Setter
 @Getter
 public class TramiteRequisito {

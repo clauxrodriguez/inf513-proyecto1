@@ -14,7 +14,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// RF-11: v_bandeja_despacho ya viene ordenada por prioridad, semáforo SLA, tipo, destino e ingreso
+// RF-11: v_bandeja_despacho ya viene ordenada por prioridad, semaforo SLA, tipo, destino e ingreso
 public class BandejaDespachoDato {
 
     private final ConexionDB conexionDB;

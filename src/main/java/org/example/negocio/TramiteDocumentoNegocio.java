@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// CU3 - RF-04 / RF-05 / RF-07: documentos del catálogo, su PDF escaneado, firmas precedentes y valorado de caja
+// CU3 - RF-04 / RF-05 / RF-07: documentos del catalogo, su PDF escaneado, firmas precedentes y valorado de caja
 public class TramiteDocumentoNegocio {
 
     private static final int MAX_VALORADO = 40;
@@ -59,7 +59,7 @@ public class TramiteDocumentoNegocio {
     public String listar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 1, "LISDOCTRAMITE[tramite_id|\"codigo\"]");
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, parametros.getFirst());
-        return tabla("Documentos del trámite " + tramite.getCodigo(), documentoDato.listarPorTramite(tramite.getId()));
+        return tabla("Documentos del tramite " + tramite.getCodigo(), documentoDato.listarPorTramite(tramite.getId()));
     }
 
     // REGDOCTRAMITE[tramite_id|"codigo",catalogo_documento_id,cantidad_paginas,cantidad_materias,emitido_por_uagrm]
@@ -107,7 +107,7 @@ public class TramiteDocumentoNegocio {
         Parametros.validarCantidad(parametros, 3, "VALDOCTRAMITE[id,\"nro_valorado\",importe]");
         TramiteDocumento documento = obtener(Parametros.parsearId(parametros.get(0)));
         editable(documento.getTramiteId());
-        String nro = Parametros.texto(parametros.get(1), "N° de valorado", MAX_VALORADO).toUpperCase();
+        String nro = Parametros.texto(parametros.get(1), "NÂ° de valorado", MAX_VALORADO).toUpperCase();
         BigDecimal importe = Parametros.parsearMonto(parametros.get(2), "importe del valorado", 8);
         if (importe.signum() <= 0) {
             throw new IllegalArgumentException("El importe del valorado debe ser mayor a 0.");
@@ -115,14 +115,14 @@ public class TramiteDocumentoNegocio {
         // nro_valorado es UNIQUE: un mismo comprobante de caja no respalda dos documentos
         TramiteDocumento usado = documentoDato.buscarPorValorado(nro);
         if (usado != null && !usado.getId().equals(documento.getId())) {
-            throw new IllegalArgumentException("El valorado " + nro + " ya está registrado en el documento "
+            throw new IllegalArgumentException("El valorado " + nro + " ya esta registrado en el documento "
                     + usado.getId() + ".");
         }
         TramiteDocumento actualizado = documentoDato.registrarValorado(documento.getId(), nro, importe);
         BigDecimal falta = actualizado.getArancelEsperado().subtract(importe);
         String aviso = falta.signum() > 0
                 ? "Valorado registrado, pero NO cubre el arancel: faltan Bs " + falta
-                  + " (se registró la observación VALORADO_INSUFICIENTE)."
+                  + " (se registro la observacion VALORADO_INSUFICIENTE)."
                 : "Valorado registrado: cubre el arancel esperado de Bs " + actualizado.getArancelEsperado() + ".";
         return Html.exito(aviso) + tabla("Documento", List.of(actualizado));
     }
@@ -145,7 +145,7 @@ public class TramiteDocumentoNegocio {
         documentoDato.eliminar(documento.getId());
         almacen.eliminar(documento.getArchivoRuta());
         expedienteDato.invalidarVigente(documento.getTramiteId());
-        return Html.exito("El documento " + documento.getId() + " fue quitado del trámite.");
+        return Html.exito("El documento " + documento.getId() + " fue quitado del tramite.");
     }
 
     // ===================== OPERACIONES =====================
@@ -169,9 +169,9 @@ public class TramiteDocumentoNegocio {
     public TramiteDocumento modificar(TramiteDocumento actual, TramiteDocumento cambios) throws SQLException {
         editable(actual.getTramiteId());
         validarCatalogo(cambios);
-        // El PDF ya cargado debe seguir coincidiendo con la cantidad de páginas declarada
+        // El PDF ya cargado debe seguir coincidiendo con la cantidad de paginas declarada
         if (actual.getArchivoRuta() != null && !actual.getCantidadPaginas().equals(cambios.getCantidadPaginas())) {
-            throw new IllegalArgumentException("El PDF cargado tiene " + actual.getCantidadPaginas() + " páginas. "
+            throw new IllegalArgumentException("El PDF cargado tiene " + actual.getCantidadPaginas() + " paginas. "
                     + "Para cambiar la cantidad, adjunte el PDF corregido con PDFDOCTRAMITE y luego modifique.");
         }
         TramiteDocumento actualizado = documentoDato.actualizar(cambios);
@@ -182,7 +182,7 @@ public class TramiteDocumentoNegocio {
     public TramiteDocumento obtener(Integer id) throws SQLException {
         TramiteDocumento documento = documentoDato.buscarPorId(id);
         if (documento == null) {
-            throw new IllegalArgumentException("No existe un documento de trámite con id " + id + ".");
+            throw new IllegalArgumentException("No existe un documento de tramite con id " + id + ".");
         }
         return documento;
     }
@@ -195,14 +195,14 @@ public class TramiteDocumentoNegocio {
                 .collect(Collectors.toMap(CatalogoDocumento::getId, CatalogoDocumento::getNombre));
         List<List<Object>> filas = documentos.stream()
                 .map(d -> Arrays.<Object>asList(d.getId(), catalogo.get(d.getCatalogoDocumentoId()), d.getCantidadPaginas(),
-                        d.getCantidadMaterias(), d.isEmitidoPorUagrm() ? "Sí" : "No",
-                        d.isFirmasVerificadas() ? "Sí" : "No", d.getNroValorado(),
+                        d.getCantidadMaterias(), d.isEmitidoPorUagrm() ? "Si" : "No",
+                        d.isFirmasVerificadas() ? "Si" : "No", d.getNroValorado(),
                         d.getImporteValorado() == null ? null : "Bs " + d.getImporteValorado(),
                         "Bs " + d.getArancelEsperado(),
                         d.getFolioInicio() == null ? null : d.getFolioInicio() + " - " + d.getFolioFin(),
-                        d.getArchivoRuta() == null ? "No" : "Sí", d.getEstado()))
+                        d.getArchivoRuta() == null ? "No" : "Si", d.getEstado()))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Documento", "Páginas", "Materias", "UAGRM", "Firmas verificadas",
+        return Html.tabla(titulo, List.of("ID", "Documento", "Paginas", "Materias", "UAGRM", "Firmas verificadas",
                 "Valorado", "Importe", "Arancel esperado", "Folios", "PDF", "Estado"), filas);
     }
 
@@ -211,7 +211,7 @@ public class TramiteDocumentoNegocio {
     private TramiteDocumento construir(LinkedList<String> p, int i) {
         TramiteDocumento documento = new TramiteDocumento();
         documento.setCatalogoDocumentoId(Parametros.parsearId(p.get(i)));
-        documento.setCantidadPaginas(Parametros.parsearEnteroPositivo(p.get(i + 1), "cantidad de páginas"));
+        documento.setCantidadPaginas(Parametros.parsearEnteroPositivo(p.get(i + 1), "cantidad de paginas"));
         String materias = p.get(i + 2);
         documento.setCantidadMaterias(materias == null || materias.isBlank() ? null
                 : Parametros.parsearEnteroPositivo(materias, "cantidad de materias"));
@@ -219,15 +219,15 @@ public class TramiteDocumentoNegocio {
         return documento;
     }
 
-    // RF-04: documento vigente del catálogo; el arancel por MATERIA exige la cantidad de materias
+    // RF-04: documento vigente del catalogo; el arancel por MATERIA exige la cantidad de materias
     private void validarCatalogo(TramiteDocumento documento) throws SQLException {
         CatalogoDocumento catalogo = catalogoDato.buscarPorId(documento.getCatalogoDocumentoId());
         if (catalogo == null) {
-            throw new IllegalArgumentException("No existe un documento en el catálogo con id "
+            throw new IllegalArgumentException("No existe un documento en el catalogo con id "
                     + documento.getCatalogoDocumentoId() + ".");
         }
         if (!catalogo.isActivo()) {
-            throw new IllegalArgumentException("El documento '" + catalogo.getNombre() + "' está inactivo en el catálogo.");
+            throw new IllegalArgumentException("El documento '" + catalogo.getNombre() + "' esta inactivo en el catalogo.");
         }
         if (catalogo.getUnidadCobro() == UnidadCobro.MATERIA && documento.getCantidadMaterias() == null) {
             throw new IllegalArgumentException("El valorado de '" + catalogo.getNombre()
@@ -249,12 +249,12 @@ public class TramiteDocumentoNegocio {
         return pdfs.isEmpty() ? null : pdfs.get(0);
     }
 
-    // RF-04: la cantidad de páginas declarada debe coincidir con el escaneado
+    // RF-04: la cantidad de paginas declarada debe coincidir con el escaneado
     private void validarPaginas(Adjunto pdf, int declaradas) {
         int paginas = pdfService.contarPaginas(pdf.contenido(), pdf.nombre());
         if (paginas != declaradas) {
             throw new IllegalArgumentException("El PDF '" + pdf.nombre() + "' tiene " + paginas
-                    + " páginas, pero se declararon " + declaradas + ".");
+                    + " paginas, pero se declararon " + declaradas + ".");
         }
     }
 

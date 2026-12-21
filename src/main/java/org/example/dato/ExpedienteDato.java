@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// trg_expediente_version asigna la versión y deja como no vigentes las anteriores
+// trg_expediente_version asigna la version y deja como no vigentes las anteriores
 public class ExpedienteDato {
 
     private static final String COLUMNAS = "id, tramite_id, version, ruta_pdf, total_fojas, hash_sha256, "
@@ -36,7 +36,7 @@ public class ExpedienteDato {
     }
 
     /*
-     * En una transacción: asigna los folios de los documentos (si se pide) y registra la nueva versión.
+     * En una transaccion: asigna los folios de los documentos (si se pide) y registra la nueva version.
      * Si fn_asignar_folios no da el total esperado (los documentos cambiaron mientras se compilaba) se revierte.
      */
     public Expediente registrar(Expediente expediente, boolean asignarFolios) throws SQLException {
@@ -49,8 +49,8 @@ public class ExpedienteDato {
                         try (ResultSet rs = ps.executeQuery()) {
                             rs.next();
                             if (rs.getInt(1) != expediente.getTotalFojas()) {
-                                throw new IllegalStateException("Los documentos del trámite cambiaron durante la "
-                                        + "compilación. Vuelva a compilar el expediente.");
+                                throw new IllegalStateException("Los documentos del tramite cambiaron durante la "
+                                        + "compilacion. Vuelva a compilar el expediente.");
                             }
                         }
                     }

@@ -33,9 +33,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * RF-15: genera el Certificado Oficial de Legalización o la Constancia de Descuento en PDF/A-2B (fuentes DejaVu
- * incrustadas, perfil de color sRGB y metadatos XMP) con el código QR de verificación dibujado como vector.
- * La firma digital se agrega después con FirmaService (actualización incremental, admitida por PDF/A-2).
+ * RF-15: genera el Certificado Oficial de Legalizacion o la Constancia de Descuento en PDF/A-2B (fuentes DejaVu
+ * incrustadas, perfil de color sRGB y metadatos XMP) con el codigo QR de verificacion dibujado como vector.
+ * La firma digital se agrega despues con FirmaService (actualizacion incremental, admitida por PDF/A-2).
  */
 public class CertificadoPdfService {
 
@@ -61,8 +61,8 @@ public class CertificadoPdfService {
             PDFont negrita = fuente(documento, "fonts/DejaVuSans-Bold.ttf");
             Lienzo lienzo = new Lienzo(documento, normal, negrita);
 
-            lienzo.centrado("UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO", negrita, 13, AZUL);
-            lienzo.centrado("VICERRECTORADO - ÁREA DE LEGALIZACIONES", negrita, 10, AZUL);
+            lienzo.centrado("UNIVERSIDAD AUTONOMA GABRIEL RENE MORENO", negrita, 13, AZUL);
+            lienzo.centrado("VICERRECTORADO - AREA DE LEGALIZACIONES", negrita, 10, AZUL);
             lienzo.centrado("Santa Cruz de la Sierra - Bolivia", normal, 9, null);
             lienzo.linea(AZUL, 1.5f);
             lienzo.espacio(14);
@@ -83,7 +83,7 @@ public class CertificadoPdfService {
             lienzo.derecha(c.lugarFecha(), normal, TAMANIO);
             lienzo.bloqueFirma(c);
             lienzo.cerrar();
-            lienzo.piesDePagina("Certificado N° " + c.numero() + " - Código de verificación " + c.codigoVerificacion());
+            lienzo.piesDePagina("Certificado N° " + c.numero() + " - Codigo de verificacion " + c.codigoVerificacion());
 
             hacerPdfA(documento, c.titulo() + " N° " + c.numero());
             ByteArrayOutputStream salida = new ByteArrayOutputStream();
@@ -97,7 +97,7 @@ public class CertificadoPdfService {
     private static PDFont fuente(PDDocument documento, String recurso) throws IOException {
         try (InputStream entrada = CertificadoPdfService.class.getClassLoader().getResourceAsStream(recurso)) {
             if (entrada == null) {
-                throw new IOException("No se encontró la fuente " + recurso + " en el classpath.");
+                throw new IOException("No se encontro la fuente " + recurso + " en el classpath.");
             }
             return PDType0Font.load(documento, entrada);
         }
@@ -143,13 +143,13 @@ public class CertificadoPdfService {
                     Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M, EncodeHintType.MARGIN, 0,
                             EncodeHintType.CHARACTER_SET, "UTF-8"));
         } catch (WriterException e) {
-            throw new IOException("No se pudo generar el código QR: " + e.getMessage(), e);
+            throw new IOException("No se pudo generar el codigo QR: " + e.getMessage(), e);
         }
     }
 
     // ===================== DIBUJO =====================
 
-    /** Escribe de arriba hacia abajo y abre una página nueva cuando no queda espacio. */
+    /** Escribe de arriba hacia abajo y abre una pagina nueva cuando no queda espacio. */
     private static final class Lienzo {
 
         private final PDDocument documento;
@@ -270,7 +270,7 @@ public class CertificadoPdfService {
             y -= alto;
         }
 
-        // Recuadro final: QR a la izquierda y leyenda de firma, código y hash a la derecha
+        // Recuadro final: QR a la izquierda y leyenda de firma, codigo y hash a la derecha
         void bloqueFirma(Contenido c) throws IOException {
             float alto = LADO_QR + 24;
             asegurar(alto + 12);
@@ -303,7 +303,7 @@ public class CertificadoPdfService {
                 escribir(r, negrita, 9.5f, xTexto, yTexto, AZUL);
             }
             yTexto -= 6;
-            List<String> detalle = List.of("Código de verificación: " + c.codigoVerificacion(),
+            List<String> detalle = List.of("Codigo de verificacion: " + c.codigoVerificacion(),
                     "SHA-256 del expediente legalizado: " + c.hashExpediente(), c.instruccionVerificacion());
             for (String linea : detalle) {
                 for (String r : cortar(linea, normal, 7.5f, anchoTexto)) {
@@ -321,7 +321,7 @@ public class CertificadoPdfService {
             for (PDPage pagina : documento.getPages()) {
                 try (PDPageContentStream pie = new PDPageContentStream(documento, pagina,
                         PDPageContentStream.AppendMode.APPEND, true, true)) {
-                    String linea = texto + " - Página " + numero++ + " de " + total;
+                    String linea = texto + " - Pagina " + numero++ + " de " + total;
                     float ancho = ancho(linea, normal, 7f);
                     pie.beginText();
                     pie.setFont(normal, 7f);
@@ -351,7 +351,7 @@ public class CertificadoPdfService {
             return fuente.getStringWidth(texto) / 1000 * tamanio;
         }
 
-        // Corta por palabras; una palabra más larga que el ancho (ej. un hash) se parte por caracteres
+        // Corta por palabras; una palabra mas larga que el ancho (ej. un hash) se parte por caracteres
         private static List<String> cortar(String texto, PDFont fuente, float tamanio, float maximo) throws IOException {
             List<String> renglones = new ArrayList<>();
             StringBuilder actual = new StringBuilder();

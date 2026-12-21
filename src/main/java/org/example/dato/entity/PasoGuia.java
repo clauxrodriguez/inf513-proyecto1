@@ -3,7 +3,7 @@ package org.example.dato.entity;
 import lombok.Getter;
 import lombok.Setter;
 
-// RF-06: fila de v_guia_procesal o de v_tramite_flujo (completado solo en esta última)
+// RF-06: fila de v_guia_procesal o de v_tramite_flujo (completado solo en esta ultima)
 @Setter
 @Getter
 public class PasoGuia {

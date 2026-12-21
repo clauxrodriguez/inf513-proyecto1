@@ -3,7 +3,7 @@ package org.example.dato.entity;
 import lombok.Getter;
 import lombok.Setter;
 
-// RF-05: PDF único compilado con foliación continua
+// RF-05: PDF unico compilado con foliacion continua
 @Setter
 @Getter
 public class Expediente {

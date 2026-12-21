@@ -10,7 +10,7 @@ public class Facultad {
     private Integer id;
     private String codigo;
     private String nombre;
-    private Integer ordenPrelacion;   // 1 = la más antigua (suple primero al Vicerrector)
+    private Integer ordenPrelacion;   // 1 = la mas antigua (suple primero al Vicerrector)
     private Integer anioCreacion;
 
     public Facultad() {}

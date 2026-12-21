@@ -17,7 +17,7 @@ import java.util.List;
 
 public class TramiteDato {
 
-    private static final String COLUMNAS = "id, codigo, tipo, solicitante_id, carrera_id, destino, pais_destino, "
+    private static final String COLUMNAS = "id, codigo, tipo, solicitante_id, carrera_id, sla_config_id, destino, pais_destino, "
             + "institucion_destino, finalidad, prioridad, estado, total_fojas, registrado_por, fecha_ingreso, "
             + "fecha_conclusion";
 
@@ -28,8 +28,8 @@ public class TramiteDato {
     }
 
     /*
-     * Los triggers completan codigo, estado (INGRESADO), registrado_por (usuario de la sesión),
-     * los requisitos del tipo / país y la notificación a Recepción; se devuelve la fila resultante.
+     * Los triggers completan codigo, estado (INGRESADO), registrado_por (usuario de la sesion),
+     * los requisitos del tipo / pais y la notificacion a Recepcion; se devuelve la fila resultante.
      */
     public Tramite guardar(Tramite tramite) throws SQLException {
         String sql = "INSERT INTO tramite (tipo, solicitante_id, carrera_id, destino, pais_destino, "
@@ -50,7 +50,7 @@ public class TramiteDato {
         }
     }
 
-    // Solo los datos de destino y atención; tipo, solicitante y estado no se editan aquí
+    // Solo los datos de destino y atencion; tipo, solicitante y estado no se editan aqui
     public Tramite actualizar(Tramite tramite) throws SQLException {
         String sql = "UPDATE tramite SET destino = ?::destino_tramite, pais_destino = ?, institucion_destino = ?, "
                 + "finalidad = ?, prioridad = ?::prioridad_tramite WHERE id = ? RETURNING " + COLUMNAS;
@@ -102,9 +102,9 @@ public class TramiteDato {
     }
 
     /*
-     * trg_tramite_validar_estado valida la transición y sus requisitos (RAISE EXCEPTION con el motivo);
-     * trg_tramite_post_estado registra el tiempo de la fase, la bitácora y las notificaciones.
-     * El motivo, si se da, queda en la bitácora en la misma transacción.
+     * trg_tramite_validar_estado valida la transicion y sus requisitos (RAISE EXCEPTION con el motivo);
+     * trg_tramite_post_estado registra el tiempo de la fase, la bitacora y las notificaciones.
+     * El motivo, si se da, queda en la bitacora en la misma transaccion.
      */
     public Tramite cambiarEstado(Integer id, EstadoTramite estado, String motivo) throws SQLException {
         try (Connection conn = conexionDB.connect()) {
@@ -136,7 +136,7 @@ public class TramiteDato {
         }
     }
 
-    // Incluye las automáticas (VALORADO_FALTANTE, DOCUMENTO_EXTERNO, FUERA_DE_PLAZO)
+    // Incluye las automaticas (VALORADO_FALTANTE, DOCUMENTO_EXTERNO, FUERA_DE_PLAZO)
     public int contarObservacionesPendientes(Integer tramiteId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM observacion WHERE tramite_id = ? AND estado = 'PENDIENTE'";
         try (Connection conn = conexionDB.connect();
@@ -172,6 +172,7 @@ public class TramiteDato {
         tramite.setTipo(TipoTramite.valueOf(rs.getString("tipo")));
         tramite.setSolicitanteId(rs.getInt("solicitante_id"));
         tramite.setCarreraId(rs.getInt("carrera_id"));
+        tramite.setSlaConfigId(Sql.id(rs, "sla_config_id"));
         tramite.setDestino(DestinoTramite.valueOf(rs.getString("destino")));
         tramite.setPaisDestino(rs.getString("pais_destino"));
         tramite.setInstitucionDestino(rs.getString("institucion_destino"));

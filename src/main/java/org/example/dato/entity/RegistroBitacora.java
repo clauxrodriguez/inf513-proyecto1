@@ -5,7 +5,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-// RF-10: evento inalterable de la bitácora (encadenado por hash)
+// RF-10: evento inalterable de la bitacora (encadenado por hash)
 @Setter
 @Getter
 public class RegistroBitacora {
@@ -13,7 +13,7 @@ public class RegistroBitacora {
     private Integer id;
     private Integer tramiteId;
     private Integer usuarioId;
-    private String rol;               // texto: el rol que tenía al momento del evento (puede ser uno ya retirado)
+    private String rol;               // texto: el rol que tenia al momento del evento (puede ser uno ya retirado)
     private String accion;
     private String entidad;
     private String entidadId;

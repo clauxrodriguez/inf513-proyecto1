@@ -55,7 +55,7 @@ public class DelegacionAutoridadDato {
         }
     }
 
-    // No modifica estado ni registrado_por: el estado tiene su propio método
+    // No modifica estado ni registrado_por: el estado tiene su propio metodo
     public void actualizar(DelegacionAutoridad delegacion) throws SQLException {
         String sql = "UPDATE delegacion_autoridad SET titular_id = ?, suplente_id = ?, nro_resolucion = ?, "
                 + "fecha_resolucion = ?, motivo = ?::motivo_delegacion, detalle_motivo = ?, justificacion_prelacion = ?, "
@@ -140,7 +140,7 @@ public class DelegacionAutoridadDato {
         }
     }
 
-    // Usa fn_autoridad_vigente: suplente con delegación activa hoy o, si no hay, el Vicerrector activo
+    // Usa fn_autoridad_vigente: suplente con delegacion activa hoy o, si no hay, el Vicerrector activo
     public Integer autoridadVigente() throws SQLException {
         String sql = "SELECT fn_autoridad_vigente()";
         try (Connection conn = conexionDB.connect();
@@ -150,7 +150,7 @@ public class DelegacionAutoridadDato {
         }
     }
 
-    // Pasa a FINALIZADA las delegaciones ACTIVAS cuya fecha_fin ya pasó; devuelve cuántas cambió
+    // Pasa a FINALIZADA las delegaciones ACTIVAS cuya fecha_fin ya paso; devuelve cuantas cambio
     public void finalizarVencidas() throws SQLException {
         String sql = "SELECT fn_finalizar_delegaciones_vencidas()";
         try (Connection conn = conexionDB.connect();

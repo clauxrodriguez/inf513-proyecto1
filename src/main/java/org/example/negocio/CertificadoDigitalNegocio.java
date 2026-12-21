@@ -54,7 +54,7 @@ public class CertificadoDigitalNegocio {
         this.firmaService = new FirmaService();
     }
 
-    /** Ruta del .p12 en el almacén. La serie es hexadecimal, así que no puede salir de la carpeta. */
+    /** Ruta del .p12 en el almacen. La serie es hexadecimal, asi que no puede salir de la carpeta. */
     public static String rutaP12(CertificadoDigital certificado) {
         return "certificados/" + certificado.getNumeroSerie() + ".p12";
     }
@@ -73,9 +73,9 @@ public class CertificadoDigitalNegocio {
         try {
             x509.checkValidity();
         } catch (CertificateExpiredException e) {
-            throw new IllegalArgumentException("El certificado venció el " + FirmaService.fecha(x509.getNotAfter()) + ".");
+            throw new IllegalArgumentException("El certificado vencio el " + FirmaService.fecha(x509.getNotAfter()) + ".");
         } catch (CertificateNotYetValidException e) {
-            throw new IllegalArgumentException("El certificado recién es válido desde el "
+            throw new IllegalArgumentException("El certificado recien es valido desde el "
                     + FirmaService.fecha(x509.getNotBefore()) + ".");
         }
 
@@ -87,7 +87,7 @@ public class CertificadoDigitalNegocio {
         certificado.setFechaExpiracion(FirmaService.fecha(x509.getNotAfter()));
         if (certificadoDato.buscarPorSerie(certificado.getNumeroSerie()) != null) {
             throw new IllegalStateException("El certificado con serie " + certificado.getNumeroSerie()
-                    + " ya está registrado.");
+                    + " ya esta registrado.");
         }
 
         String ruta = rutaP12(certificado);
@@ -107,10 +107,10 @@ public class CertificadoDigitalNegocio {
         Map<String, Object> campos = new LinkedHashMap<>();
         campos.put("ID", registrado.getId());
         campos.put("Titular", x509.getSubjectX500Principal().getName());
-        campos.put("N° de serie", registrado.getNumeroSerie());
+        campos.put("NÂ° de serie", registrado.getNumeroSerie());
         campos.put("Emisor", registrado.getEmisor());
         campos.put("Vigencia", registrado.getFechaEmision() + " a " + registrado.getFechaExpiracion());
-        return Html.exito("Certificado digital registrado. El PIN no se guarda: se le pedirá en cada firma "
+        return Html.exito("Certificado digital registrado. El PIN no se guarda: se le pedira en cada firma "
                 + "(FIRMARLOTE).", campos);
     }
 
@@ -130,7 +130,7 @@ public class CertificadoDigitalNegocio {
         return tabla("Certificados digitales del usuario " + usuarioId, certificadoDato.listarPorUsuario(usuarioId));
     }
 
-    // ESTCERTDIGITAL[id, true|false]: el Administrador o el titular del certificado (ej. ante pérdida del PIN)
+    // ESTCERTDIGITAL[id, true|false]: el Administrador o el titular del certificado (ej. ante perdida del PIN)
     public String cambiarEstado(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 2, "ESTCERTDIGITAL[id, true|false]");
         CertificadoDigital certificado = obtener(Parametros.parsearId(parametros.get(0)));
@@ -140,7 +140,7 @@ public class CertificadoDigitalNegocio {
             throw new IllegalStateException("Solo el Administrador o el titular pueden cambiar el estado del certificado.");
         }
         if (certificado.isActivo() == activo) {
-            throw new IllegalStateException("El certificado " + certificado.getId() + " ya está "
+            throw new IllegalStateException("El certificado " + certificado.getId() + " ya esta "
                     + (activo ? "activo" : "inactivo") + ".");
         }
         CertificadoDigital actualizado = certificadoDato.actualizarEstado(certificado.getId(), activo);
@@ -150,19 +150,19 @@ public class CertificadoDigitalNegocio {
 
     // ===================== AYUDAS PARA LA FIRMA =====================
 
-    /** Certificado más reciente del usuario que está activo, vigente hoy y tiene su .p12 en el servidor. */
+    /** Certificado mas reciente del usuario que esta activo, vigente hoy y tiene su .p12 en el servidor. */
     public CertificadoDigital certificadoParaFirmar(Integer usuarioId) throws SQLException {
         LocalDate hoy = LocalDate.now();
         return certificadoDato.listarPorUsuario(usuarioId).stream()
                 .filter(c -> c.vigenteEn(hoy) && almacen.existe(rutaP12(c)))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("No tiene un certificado digital activo y vigente con su "
-                        + "archivo .p12 en el servidor. Regístrelo con REGCERTDIGITAL[\"pin\"] adjuntando el .p12."));
+                        + "archivo .p12 en el servidor. Registrelo con REGCERTDIGITAL[\"pin\"] adjuntando el .p12."));
     }
 
     // ===================== PRIVADOS =====================
 
-    // Firma el Vicerrector/a o el Decano que puede suplirlo (Art. 46): trg_lote_validar exige la delegación al firmar
+    // Firma el Vicerrector/a o el Decano que puede suplirlo (Art. 46): trg_lote_validar exige la delegacion al firmar
     private void validarPuedeFirmar(Usuario usuario) {
         boolean vicerrector = usuario.getRol() == RolUsuario.VICERRECTOR;
         boolean decano = usuario.getCargo() == CargoInstitucional.DECANO;
@@ -224,10 +224,10 @@ public class CertificadoDigitalNegocio {
         LocalDate hoy = LocalDate.now();
         List<List<Object>> filas = certificados.stream()
                 .map(c -> Arrays.<Object>asList(c.getId(), usuarios.get(c.getUsuarioId()), c.getNumeroSerie(),
-                        c.getEmisor(), c.getFechaEmision(), c.getFechaExpiracion(), c.isActivo() ? "Sí" : "No",
-                        c.vigenteEn(hoy) ? "Sí" : "No", almacen.existe(rutaP12(c)) ? "Sí" : "No"))
+                        c.getEmisor(), c.getFechaEmision(), c.getFechaExpiracion(), c.isActivo() ? "Si" : "No",
+                        c.vigenteEn(hoy) ? "Si" : "No", almacen.existe(rutaP12(c)) ? "Si" : "No"))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Titular", "N° de serie", "Emisor", "Emisión", "Expiración", "Activo",
+        return Html.tabla(titulo, List.of("ID", "Titular", "NÂ° de serie", "Emisor", "Emision", "Expiracion", "Activo",
                 "Vigente hoy", "Archivo .p12"), filas);
     }
 }

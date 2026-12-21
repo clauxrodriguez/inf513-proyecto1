@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// Los requisitos de cada trámite los asigna trg_tramite_despues_insert; aquí solo se verifican
+// Los requisitos de cada tramite los asigna trg_tramite_despues_insert; aqui solo se verifican
 public class TramiteRequisitoDato {
 
     private static final String SELECT = "SELECT tr.tramite_id, tr.requisito_id, tr.cumplido, tr.verificado_por, "
@@ -51,7 +51,7 @@ public class TramiteRequisitoDato {
         }
     }
 
-    // Queda constancia de quién y cuándo verificó, también al desmarcar
+    // Queda constancia de quien y cuando verifico, tambien al desmarcar
     public void verificar(Integer tramiteId, Integer requisitoId, boolean cumplido) throws SQLException {
         String sql = "UPDATE tramite_requisito SET cumplido = ?, verificado_por = fn_usuario_actual(), "
                 + "fecha_verificacion = LOCALTIMESTAMP WHERE tramite_id = ? AND requisito_id = ?";

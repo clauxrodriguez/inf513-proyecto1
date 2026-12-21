@@ -53,7 +53,7 @@ public class CatalogoDocumentoDato {
         }
     }
 
-    // Baja lógica: el documento deja de ofrecerse pero se conserva para los trámites históricos
+    // Baja logica: el documento deja de ofrecerse pero se conserva para los tramites historicos
     public void cambiarEstado(Integer id, boolean activo) throws SQLException {
         String sql = "UPDATE catalogo_documento SET activo = ? WHERE id = ?";
         try (Connection conn = conexionDB.connect();
@@ -99,7 +99,7 @@ public class CatalogoDocumentoDato {
         }
     }
 
-    // RF-04: solo los documentos vigentes se ofrecen al registrar un trámite
+    // RF-04: solo los documentos vigentes se ofrecen al registrar un tramite
     public List<CatalogoDocumento> listarActivos() throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM catalogo_documento WHERE activo ORDER BY nombre";
         try (Connection conn = conexionDB.connect();
@@ -117,7 +117,7 @@ public class CatalogoDocumentoDato {
         }
     }
 
-    // Usado en trámites: si existe, solo se permite la baja lógica
+    // Usado en tramites: si existe, solo se permite la baja logica
     public boolean tieneReferencias(Integer id) throws SQLException {
         String sql = "SELECT EXISTS (SELECT 1 FROM tramite_documento WHERE catalogo_documento_id = ?)";
         try (Connection conn = conexionDB.connect();

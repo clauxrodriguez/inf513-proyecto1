@@ -19,7 +19,7 @@ import java.util.Set;
 public class Main {
 
     private static final int TIEMPO_ESPERA = 15000; // 15 segundos
-    // Comandos cuyo primer parámetro es el PIN del certificado de firma: no se escribe en la consola
+    // Comandos cuyo primer parametro es el PIN del certificado de firma: no se escribe en la consola
     private static final Set<String> CON_PIN = Set.of("FIRMARLOTE", "REGCERTDIGITAL");
 
     private final PopService pop3;
@@ -46,18 +46,18 @@ public class Main {
             try {
                 System.out.println("Buscando nuevos correos...");
                 comprobarYProbarCorreos();
-                // CU7: alertas SLA, delegaciones vencidas y envío de notificaciones
+                // CU7: alertas SLA, delegaciones vencidas y envio de notificaciones
                 tareas.ejecutar();
 
-                System.out.println("Próxima revisión en " + (TIEMPO_ESPERA / 1000) + " segundos.");
+                System.out.println("Proxima revision en " + (TIEMPO_ESPERA / 1000) + " segundos.");
                 Thread.sleep(TIEMPO_ESPERA);
             } catch (InterruptedException e) {
                 System.out.println("Servicio interrumpido. Saliendo.");
-                Thread.currentThread().interrupt(); // Buena práctica al capturar InterruptedException
+                Thread.currentThread().interrupt(); // Buena practica al capturar InterruptedException
                 break; // Sale del bucle while
             } catch (Exception e) {
                 System.out.println("Error inesperado en el bucle principal: " + e.getMessage());
-                // Espera antes de reintentar para evitar spam de errores si la conexión falla
+                // Espera antes de reintentar para evitar spam de errores si la conexion falla
                 try {
                     Thread.sleep(TIEMPO_ESPERA);
                 } catch (InterruptedException ie) {
@@ -126,14 +126,14 @@ public class Main {
         String direccionRespuesta = pop3.getSender(mailId);
 
         if (direccionRespuesta.isEmpty()) {
-            throw new Exception("No se pudo obtener la dirección de respuesta del remite del correo.");
+            throw new Exception("No se pudo obtener la direccion de respuesta del remite del correo.");
         }
         System.out.println("Correo: " + direccionRespuesta);
 
         String asunto = pop3.getSubject(mailId);
 
         int indiceCorchete = asunto.indexOf("[");
-        // El usuario puede escribir "help", "Help", "lisUsuario"...: se normaliza a mayúsculas
+        // El usuario puede escribir "help", "Help", "lisUsuario"...: se normaliza a mayusculas
         String patronBusqueda = ((indiceCorchete != -1) ? asunto.substring(0, indiceCorchete) : asunto)
                 .trim().toUpperCase(Locale.ROOT);
         boolean conPin = CON_PIN.contains(patronBusqueda);
@@ -143,7 +143,7 @@ public class Main {
         System.out.println("Patron de busqueda estraido: '" + patronBusqueda + "'");
 
         LinkedList<String> parametros = extraerParametros(asunto);
-        System.out.println("Contenido de la lista: " + (conPin ? "[parámetros ocultos: contiene el PIN]" : parametros));
+        System.out.println("Contenido de la lista: " + (conPin ? "[parametros ocultos: contiene el PIN]" : parametros));
 
         List<Adjunto> adjuntos = leerAdjuntos(mailId);
         Respuesta salida = route.procesar(direccionRespuesta, patronBusqueda, parametros, adjuntos);
@@ -156,7 +156,7 @@ public class Main {
             System.out.println("Correo con " + salida.adjuntos().size() + " adjunto(s) enviado a " + direccionRespuesta);
 
         } else if (resultado.startsWith("MIME_MULTI_IMAGE:::")) {
-            // Correo con múltiples imágenes QR incrustadas
+            // Correo con multiples imagenes QR incrustadas
             System.out.println("Detectada solicitud de correo MIME multi-imagen.");
             String[] partes = resultado.split(":::", 3);
             if (partes.length == 3) {
@@ -201,7 +201,7 @@ public class Main {
     }
 
 
-    // Un error al leer los adjuntos no impide responder: el comando que los necesite lo informará
+    // Un error al leer los adjuntos no impide responder: el comando que los necesite lo informara
     private List<Adjunto> leerAdjuntos(String mailId) {
         try {
             List<Adjunto> adjuntos = pop3.getAdjuntos(mailId);
@@ -216,8 +216,8 @@ public class Main {
     private LinkedList<String> extraerParametros(String asunto) {
         LinkedList<String> parametros = Parametros.extraer(asunto);
         if (asunto.indexOf('[') == -1) {
-            // Comandos sin parámetros (ej. "HELP")
-            System.out.println("No se encontró el bloque de corchetes '[]' en la cadena.");
+            // Comandos sin parametros (ej. "HELP")
+            System.out.println("No se encontro el bloque de corchetes '[]' en la cadena.");
         }
         return parametros;
     }

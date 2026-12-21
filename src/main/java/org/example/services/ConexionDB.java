@@ -31,8 +31,8 @@ public class ConexionDB {
     }
 
     /**
-     * Abre una conexión nueva y publica en ella el usuario de la sesión.
-     * Si la base no está disponible lanza SQLException: Route responde "error en la base de datos"
+     * Abre una conexion nueva y publica en ella el usuario de la sesion.
+     * Si la base no esta disponible lanza SQLException: Route responde "error en la base de datos"
      * en lugar de dejar el correo sin respuesta. El driver de PostgreSQL se registra solo (JDBC 4).
      */
     public Connection connect() throws SQLException {
@@ -47,10 +47,10 @@ public class ConexionDB {
     }
 
     /*
-     * fn_usuario_actual() lee app.usuario_id: así la bitácora, registrado_por y responsable_id registran
-     * a quien envió el comando. Se fija a nivel de sesión (false) y no de transacción (true) porque las
-     * conexiones trabajan en autocommit: con true el valor se perdería al terminar el propio SELECT.
-     * Cada conexión se abre para una operación y se cierra (no hay pool), así que no se filtra a otro usuario.
+     * fn_usuario_actual() lee app.usuario_id: asi la bitacora, registrado_por y responsable_id registran
+     * a quien envio el comando. Se fija a nivel de sesion (false) y no de transaccion (true) porque las
+     * conexiones trabajan en autocommit: con true el valor se perderia al terminar el propio SELECT.
+     * Cada conexion se abre para una operacion y se cierra (no hay pool), asi que no se filtra a otro usuario.
      */
     private void publicarUsuario(Connection conn) throws SQLException {
         Integer usuarioId = Sesion.usuarioId();

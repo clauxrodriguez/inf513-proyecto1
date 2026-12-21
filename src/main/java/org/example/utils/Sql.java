@@ -10,7 +10,7 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** Asignación y lectura de columnas que admiten NULL. */
+/** Asignacion y lectura de columnas que admiten NULL. */
 public final class Sql {
 
     private Sql() {

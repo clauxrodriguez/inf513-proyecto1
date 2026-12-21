@@ -20,7 +20,7 @@ public class TramiteDocumento {
     private String nroValorado;            // RF-07 / RN-01: valorado de caja que adjunta el documento
     private BigDecimal importeValorado;
     private BigDecimal arancelEsperado;    // trigger: arancel referencial x unidad de cobro
-    private String archivoRuta;            // PDF escaneado, relativo al almacén
+    private String archivoRuta;            // PDF escaneado, relativo al almacen
     private Integer folioInicio;
     private Integer folioFin;
     private EstadoDocumento estado;

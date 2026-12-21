@@ -93,7 +93,7 @@ public class FacultadDato {
         }
     }
 
-    // Ordenadas por prelación: la primera es la que suple al Vicerrector
+    // Ordenadas por prelacion: la primera es la que suple al Vicerrector
     public List<Facultad> listar() throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM facultad ORDER BY orden_prelacion";
         List<Facultad> facultades = new ArrayList<>();

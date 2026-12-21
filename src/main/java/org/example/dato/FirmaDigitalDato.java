@@ -33,8 +33,8 @@ public class FirmaDigitalDato {
     }
 
     /*
-     * Una sola transacción para todo el lote (una sola confirmación): crea el lote (trg_lote_validar fija la calidad
-     * TITULAR/INTERINO y la delegación, y valida el certificado), y por cada trámite registra la firma
+     * Una sola transaccion para todo el lote (una sola confirmacion): crea el lote (trg_lote_validar fija la calidad
+     * TITULAR/INTERINO y la delegacion, y valida el certificado), y por cada tramite registra la firma
      * (trg_firma_validar exige que siga en la bandeja), su certificado oficial (trg_certificado calcula la leyenda y
      * el QR) y lo pasa a FIRMADO_DIGITALMENTE. Si uno falla no se firma ninguno.
      * La leyenda y el QR ya van impresos en el PDF del certificado: si el trigger calcula otros, se revierte todo.
@@ -57,7 +57,7 @@ public class FirmaDigitalDato {
                     }
                 }
                 if (lote.getCalidad() != null && lote.getCalidad() != guardado.getCalidad()) {
-                    throw new IllegalStateException("La calidad del firmante cambió durante la firma ("
+                    throw new IllegalStateException("La calidad del firmante cambio durante la firma ("
                             + guardado.getCalidad() + "). Vuelva a firmar.");
                 }
                 try (PreparedStatement firma = conn.prepareStatement("INSERT INTO firma_digital (lote_id, tramite_id, "
@@ -97,7 +97,7 @@ public class FirmaDigitalDato {
                         if (!java.util.Objects.equals(emitido.getLeyendaFirma(), c.getLeyendaFirma())
                                 || !java.util.Objects.equals(emitido.getQrContenido(), c.getQrContenido())) {
                             throw new IllegalStateException("La leyenda o el QR impresos en el certificado " + c.getNumero()
-                                    + " no coinciden con los registrados. No se firmó ninguno.");
+                                    + " no coinciden con los registrados. No se firmo ninguno.");
                         }
                         c.setId(emitido.getId());
                         c.setFirmaId(firmaId);
@@ -162,7 +162,7 @@ public class FirmaDigitalDato {
         }
     }
 
-    /** Firma válida más reciente del trámite (la que respalda su estado FIRMADO_DIGITALMENTE). */
+    /** Firma valida mas reciente del tramite (la que respalda su estado FIRMADO_DIGITALMENTE). */
     public FirmaDigital buscarVigente(Integer tramiteId) throws SQLException {
         String sql = "SELECT " + COLUMNAS_FIRMA + " FROM firma_digital WHERE tramite_id = ? AND valida ORDER BY id DESC LIMIT 1";
         try (Connection conn = conexionDB.connect();

@@ -53,14 +53,14 @@ public class UnidadOrigenNegocio {
         UnidadOrigen origen = construir(codigo, nombre);
 
         if (unidadOrigenDato.buscarPorCodigo(origen.getCodigo()) != null) {
-            throw new IllegalArgumentException("Ya existe una unidad de origen con el código: " + origen.getCodigo());
+            throw new IllegalArgumentException("Ya existe una unidad de origen con el codigo: " + origen.getCodigo());
         }
         return unidadOrigenDato.guardar(origen);
     }
 
     public UnidadOrigen obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id de la unidad de origen debe ser un número positivo.");
+            throw new IllegalArgumentException("El id de la unidad de origen debe ser un numero positivo.");
         }
         UnidadOrigen origen = unidadOrigenDato.buscarPorId(id);
         if (origen == null) {
@@ -70,10 +70,10 @@ public class UnidadOrigenNegocio {
     }
 
     public UnidadOrigen obtenerPorCodigo(String codigo) throws SQLException {
-        String codigoLimpio = requerido(codigo, "código", MAX_CODIGO).toUpperCase();
+        String codigoLimpio = requerido(codigo, "codigo", MAX_CODIGO).toUpperCase();
         UnidadOrigen origen = unidadOrigenDato.buscarPorCodigo(codigoLimpio);
         if (origen == null) {
-            throw new IllegalArgumentException("No existe una unidad de origen con el código '" + codigoLimpio + "'.");
+            throw new IllegalArgumentException("No existe una unidad de origen con el codigo '" + codigoLimpio + "'.");
         }
         return origen;
     }
@@ -84,7 +84,7 @@ public class UnidadOrigenNegocio {
 
     private UnidadOrigen construir(String codigo, String nombre) {
         UnidadOrigen origen = new UnidadOrigen();
-        origen.setCodigo(requerido(codigo, "código", MAX_CODIGO).toUpperCase());
+        origen.setCodigo(requerido(codigo, "codigo", MAX_CODIGO).toUpperCase());
         origen.setNombre(requerido(nombre, "nombre", MAX_NOMBRE));
         return origen;
     }
@@ -107,6 +107,6 @@ public class UnidadOrigenNegocio {
         List<List<Object>> filas = origens.stream()
                 .map(o -> Arrays.<Object>asList(o.getId(), o.getCodigo(), o.getNombre()))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Código", "Nombre"), filas);
+        return Html.tabla(titulo, List.of("ID", "Codigo", "Nombre"), filas);
     }
 }

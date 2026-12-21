@@ -21,14 +21,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// CU4 - RF-10: historial cronológico inalterable (usuario, rol, acción, fecha y hora de cada evento)
+// CU4 - RF-10: historial cronologico inalterable (usuario, rol, accion, fecha y hora de cada evento)
 public class BitacoraNegocio {
 
     private static final int RECIENTES = 50;
     private static final java.time.format.DateTimeFormatter EXACTA =
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final int MAX_DETALLE = 200;
-    // La bitácora general y su verificación muestran la actividad de todo el sistema
+    // La bitacora general y su verificacion muestran la actividad de todo el sistema
     private static final Set<RolUsuario> AUDITORES = EnumSet.of(RolUsuario.ADMINISTRADOR, RolUsuario.VICERRECTOR);
 
     private final BitacoraDato bitacoraDato;
@@ -42,15 +42,15 @@ public class BitacoraNegocio {
         this.usuarioDato = new UsuarioDato(conexion);
     }
 
-    // BITACORA[id|"codigo"]: eventos de un trámite  /  BITACORA[]: últimos 50 eventos del sistema (auditores)
+    // BITACORA[id|"codigo"]: eventos de un tramite  /  BITACORA[]: ultimos 50 eventos del sistema (auditores)
     public String listar(LinkedList<String> parametros) throws SQLException {
         if (parametros.isEmpty()) {
             validarAuditor();
-            return tabla("Últimos " + RECIENTES + " eventos del sistema", bitacoraDato.listarRecientes(RECIENTES));
+            return tabla("Ultimos " + RECIENTES + " eventos del sistema", bitacoraDato.listarRecientes(RECIENTES));
         }
         Parametros.validarCantidad(parametros, 1, "BITACORA[]  o  BITACORA[id|\"codigo\"]");
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, parametros.getFirst());
-        return tabla("Bitácora del trámite " + tramite.getCodigo(), bitacoraDato.listarPorTramite(tramite.getId()));
+        return tabla("Bitacora del tramite " + tramite.getCodigo(), bitacoraDato.listarPorTramite(tramite.getId()));
     }
 
     // VERBITACORA[]: recalcula la cadena de hash completa (fn_verificar_bitacora)
@@ -60,16 +60,16 @@ public class BitacoraNegocio {
         long total = bitacoraDato.contar();
         Integer alterado = bitacoraDato.verificarIntegridad();
         if (alterado == null) {
-            return Html.exito("Bitácora íntegra: se verificó la cadena de hash de los " + total + " registros.");
+            return Html.exito("Bitacora integra: se verifico la cadena de hash de los " + total + " registros.");
         }
-        return Html.error("La bitácora fue ALTERADA: el registro " + alterado + " no coincide con su hash. "
+        return Html.error("La bitacora fue ALTERADA: el registro " + alterado + " no coincide con su hash. "
                 + "Los registros desde ese id no son confiables.");
     }
 
     private void validarAuditor() {
         if (!AUDITORES.contains(Sesion.usuario().getRol())) {
-            throw new IllegalStateException("La bitácora general solo la consultan el Administrador y el Vicerrector/a. "
-                    + "Consulte la de un trámite con BITACORA[id|\"codigo\"].");
+            throw new IllegalStateException("La bitacora general solo la consultan el Administrador y el Vicerrector/a. "
+                    + "Consulte la de un tramite con BITACORA[id|\"codigo\"].");
         }
     }
 
@@ -85,7 +85,7 @@ public class BitacoraNegocio {
                         r.getEntidad() == null ? null : r.getEntidad() + " " + r.getEntidadId(),
                         recortar(r.getDetalle()), r.getHashActual().substring(0, 12) + "…"))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Fecha y hora", "Usuario", "Rol", "Acción", "Entidad", "Detalle",
+        return Html.tabla(titulo, List.of("ID", "Fecha y hora", "Usuario", "Rol", "Accion", "Entidad", "Detalle",
                 "Hash"), filas);
     }
 

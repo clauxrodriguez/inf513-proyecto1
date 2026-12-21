@@ -32,7 +32,7 @@ public class ObservacionNegocio {
 
     private static final int MAX_DESCRIPCION = 500;
 
-    // Las gestiona trg_documento_valorado: se crean y se subsanan solas según el valorado registrado
+    // Las gestiona trg_documento_valorado: se crean y se subsanan solas segun el valorado registrado
     private static final Set<TipoObservacion> AUTOMATICAS =
             EnumSet.of(TipoObservacion.VALORADO_FALTANTE, TipoObservacion.VALORADO_INSUFICIENTE);
     private static final Set<RolUsuario> OPERADOR = EnumSet.of(RolUsuario.RECEPCION);
@@ -63,11 +63,11 @@ public class ObservacionNegocio {
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, parametros.get(0));
         EstadoObservacion estado = parametros.size() == 2
                 ? Parametros.parsearEnum(EstadoObservacion.class, parametros.get(1), "estado") : null;
-        return tabla("Observaciones del trámite " + tramite.getCodigo(),
+        return tabla("Observaciones del tramite " + tramite.getCodigo(),
                 observacionDato.listarPorTramite(tramite.getId(), estado));
     }
 
-    // REGOBSERVACION[tramite_id|"codigo","tipo","descripcion",tramite_documento_id]  (documento vacío = todo el trámite)
+    // REGOBSERVACION[tramite_id|"codigo","tipo","descripcion",tramite_documento_id]  (documento vacio = todo el tramite)
     public String registrar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 4,
                 "REGOBSERVACION[tramite_id|\"codigo\",\"tipo\",\"descripcion\",tramite_documento_id]");
@@ -76,12 +76,12 @@ public class ObservacionNegocio {
 
         Observacion observacion = new Observacion();
         observacion.setTramiteId(tramite.getId());
-        observacion.setTipo(Parametros.parsearEnum(TipoObservacion.class, parametros.get(1), "tipo de observación"));
+        observacion.setTipo(Parametros.parsearEnum(TipoObservacion.class, parametros.get(1), "tipo de observacion"));
         if (AUTOMATICAS.contains(observacion.getTipo())) {
             throw new IllegalArgumentException("Las observaciones " + observacion.getTipo() + " las registra el sistema "
                     + "al cotejar el valorado (VALDOCTRAMITE).");
         }
-        observacion.setDescripcion(Parametros.texto(parametros.get(2), "descripción", MAX_DESCRIPCION));
+        observacion.setDescripcion(Parametros.texto(parametros.get(2), "descripcion", MAX_DESCRIPCION));
         String documento = parametros.get(3);
         if (documento != null && !documento.isBlank()) {
             observacion.setTramiteDocumentoId(documentoDelTramite(tramite, Parametros.parsearId(documento)).getId());
@@ -89,9 +89,9 @@ public class ObservacionNegocio {
 
         Observacion registrada = observacionDato.guardar(observacion);
         String siguiente = tramite.getEstado() == EstadoTramite.OBSERVADO ? ""
-                : " Para devolver el trámite al estudiante: ESTTRAMITE[\"" + tramite.getCodigo() + "\",\"OBSERVADO\",\"\"].";
-        return Html.exito("Observación registrada." + siguiente)
-                + tabla("Observación", List.of(registrada));
+                : " Para devolver el tramite al estudiante: ESTTRAMITE[\"" + tramite.getCodigo() + "\",\"OBSERVADO\",\"\"].";
+        return Html.exito("Observacion registrada." + siguiente)
+                + tabla("Observacion", List.of(registrada));
     }
 
     // SUBOBSERVACION[id]
@@ -99,12 +99,12 @@ public class ObservacionNegocio {
         Parametros.validarCantidad(parametros, 1, "SUBOBSERVACION[id]");
         Observacion observacion = pendiente(Parametros.parsearId(parametros.getFirst()));
         if (AUTOMATICAS.contains(observacion.getTipo())) {
-            throw new IllegalStateException("La observación " + observacion.getTipo() + " se subsana sola al registrar "
+            throw new IllegalStateException("La observacion " + observacion.getTipo() + " se subsana sola al registrar "
                     + "un valorado que cubra el arancel (VALDOCTRAMITE).");
         }
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, observacion.getTramiteId());
         validarOperador(tramite);
-        return resultado("Observación subsanada.", observacionDato.cambiarEstado(observacion.getId(),
+        return resultado("Observacion subsanada.", observacionDato.cambiarEstado(observacion.getId(),
                 EstadoObservacion.SUBSANADA), tramite);
     }
 
@@ -113,12 +113,12 @@ public class ObservacionNegocio {
         Parametros.validarCantidad(parametros, 1, "ANUOBSERVACION[id]");
         Observacion observacion = pendiente(Parametros.parsearId(parametros.getFirst()));
         if (AUTOMATICAS.contains(observacion.getTipo())) {
-            throw new IllegalStateException("La observación " + observacion.getTipo() + " la controla el sistema: "
+            throw new IllegalStateException("La observacion " + observacion.getTipo() + " la controla el sistema: "
                     + "se anula al rechazar el documento o se subsana al registrar el valorado.");
         }
         Tramite tramite = TramiteNegocio.obtener(tramiteDato, observacion.getTramiteId());
         validarPuedeObservar(tramite);
-        return resultado("Observación anulada.", observacionDato.cambiarEstado(observacion.getId(),
+        return resultado("Observacion anulada.", observacionDato.cambiarEstado(observacion.getId(),
                 EstadoObservacion.ANULADA), tramite);
     }
 
@@ -133,7 +133,7 @@ public class ObservacionNegocio {
                         o.getEstado(), o.getRegistradoPor() == null ? "Sistema" : usuarios.get(o.getRegistradoPor()),
                         TramiteNegocio.formatear(o.getFechaRegistro()), TramiteNegocio.formatear(o.getFechaSubsanacion())))
                 .toList();
-        return Html.tabla(titulo, List.of("ID", "Tipo", "Descripción", "Documento", "Estado", "Registrada por",
+        return Html.tabla(titulo, List.of("ID", "Tipo", "Descripcion", "Documento", "Estado", "Registrada por",
                 "Fecha", "Subsanada"), filas);
     }
 
@@ -141,20 +141,20 @@ public class ObservacionNegocio {
 
     private String resultado(String mensaje, Observacion observacion, Tramite tramite) throws SQLException {
         int pendientes = tramiteDato.contarObservacionesPendientes(tramite.getId());
-        String siguiente = pendientes > 0 ? " Quedan " + pendientes + " observación(es) pendiente(s)."
+        String siguiente = pendientes > 0 ? " Quedan " + pendientes + " observacion(es) pendiente(s)."
                 : tramite.getEstado() == EstadoTramite.OBSERVADO
-                ? " No quedan pendientes: vuelva a revisión con ESTTRAMITE[\"" + tramite.getCodigo() + "\",\"EN_REVISION\",\"\"]."
+                ? " No quedan pendientes: vuelva a revision con ESTTRAMITE[\"" + tramite.getCodigo() + "\",\"EN_REVISION\",\"\"]."
                 : " No quedan observaciones pendientes.";
-        return Html.exito(mensaje + siguiente) + tabla("Observación", List.of(observacion));
+        return Html.exito(mensaje + siguiente) + tabla("Observacion", List.of(observacion));
     }
 
     private Observacion pendiente(Integer id) throws SQLException {
         Observacion observacion = observacionDato.buscarPorId(id);
         if (observacion == null) {
-            throw new IllegalArgumentException("No existe una observación con id " + id + ".");
+            throw new IllegalArgumentException("No existe una observacion con id " + id + ".");
         }
         if (observacion.getEstado() != EstadoObservacion.PENDIENTE) {
-            throw new IllegalStateException("La observación " + id + " ya está " + observacion.getEstado() + ".");
+            throw new IllegalStateException("La observacion " + id + " ya esta " + observacion.getEstado() + ".");
         }
         return observacion;
     }
@@ -162,14 +162,14 @@ public class ObservacionNegocio {
     private TramiteDocumento documentoDelTramite(Tramite tramite, Integer documentoId) throws SQLException {
         TramiteDocumento documento = documentoDato.buscarPorId(documentoId);
         if (documento == null || !documento.getTramiteId().equals(tramite.getId())) {
-            throw new IllegalArgumentException("El documento " + documentoId + " no pertenece al trámite "
+            throw new IllegalArgumentException("El documento " + documentoId + " no pertenece al tramite "
                     + tramite.getCodigo() + " (vea LISDOCTRAMITE).");
         }
         return documento;
     }
 
     /*
-     * Recepción observa mientras el trámite se revisa; la autoridad vigente (Vicerrector/a o
+     * Recepcion observa mientras el tramite se revisa; la autoridad vigente (Vicerrector/a o
      * su suplente) observa desde la bandeja de despacho, antes de firmar.
      */
     private void validarPuedeObservar(Tramite tramite) throws SQLException {
@@ -177,7 +177,7 @@ public class ObservacionNegocio {
         if (tramite.getEstado() == EstadoTramite.EN_BANDEJA_DESPACHO) {
             if (!esAutoridadVigente(usuario) && !OPERADOR.contains(usuario.getRol())) {
                 throw new IllegalStateException("Solo la autoridad vigente o el personal de Legalizaciones observa "
-                        + "un trámite en la bandeja de despacho.");
+                        + "un tramite en la bandeja de despacho.");
             }
             return;
         }
@@ -186,7 +186,7 @@ public class ObservacionNegocio {
 
     private void validarOperador(Tramite tramite) {
         if (!OPERADOR.contains(Sesion.usuario().getRol())) {
-            throw new IllegalStateException("Solo Recepción gestiona las observaciones en revisión.");
+            throw new IllegalStateException("Solo Recepcion gestiona las observaciones en revision.");
         }
         TramiteNegocio.validarEditable(tramite);
     }

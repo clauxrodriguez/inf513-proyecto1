@@ -36,7 +36,7 @@ public class FacultadNegocio {
     // LISFACULTAD[]
     public String listar(LinkedList<String> parametros) throws SQLException {
         Parametros.validarCantidad(parametros, 0, "LISFACULTAD[]");
-        return tabla("Facultades por orden de prelación", listar());
+        return tabla("Facultades por orden de prelacion", listar());
     }
 
     // BUSFACULTAD[id] o BUSFACULTAD["codigo"]
@@ -81,7 +81,7 @@ public class FacultadNegocio {
                 .map(f -> Arrays.<Object>asList(f.getOrdenPrelacion(), f.getId(), f.getCodigo(), f.getNombre(),
                         f.getAnioCreacion()))
                 .toList();
-        return Html.tabla(titulo, List.of("Prelación", "ID", "Código", "Nombre", "Año de creación"), filas);
+        return Html.tabla(titulo, List.of("Prelacion", "ID", "Codigo", "Nombre", "Año de creacion"), filas);
     }
 
     // ===================== OPERACIONES =====================
@@ -113,7 +113,7 @@ public class FacultadNegocio {
 
     public Facultad obtener(Integer id) throws SQLException {
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException("El id de la facultad debe ser un número positivo.");
+            throw new IllegalArgumentException("El id de la facultad debe ser un numero positivo.");
         }
         Facultad facultad = facultadDato.buscarPorId(id);
         if (facultad == null) {
@@ -123,10 +123,10 @@ public class FacultadNegocio {
     }
 
     public Facultad obtenerPorCodigo(String codigo) throws SQLException {
-        String codigoLimpio = requerido(codigo, "código", MAX_CODIGO).toUpperCase();
+        String codigoLimpio = requerido(codigo, "codigo", MAX_CODIGO).toUpperCase();
         Facultad facultad = facultadDato.buscarPorCodigo(codigoLimpio);
         if (facultad == null) {
-            throw new IllegalArgumentException("No existe una facultad con el código '" + codigoLimpio + "'.");
+            throw new IllegalArgumentException("No existe una facultad con el codigo '" + codigoLimpio + "'.");
         }
         return facultad;
     }
@@ -139,13 +139,13 @@ public class FacultadNegocio {
 
     private Facultad construir(String codigo, String nombre, Integer ordenPrelacion, Integer anioCreacion) {
         if (ordenPrelacion == null || ordenPrelacion <= 0) {
-            throw new IllegalArgumentException("El orden de prelación es obligatorio y debe ser mayor a 0.");
+            throw new IllegalArgumentException("El orden de prelacion es obligatorio y debe ser mayor a 0.");
         }
         if (anioCreacion != null && (anioCreacion < MIN_ANIO || anioCreacion > MAX_ANIO)) {
-            throw new IllegalArgumentException("El año de creación debe estar entre " + MIN_ANIO + " y " + MAX_ANIO + ".");
+            throw new IllegalArgumentException("El año de creacion debe estar entre " + MIN_ANIO + " y " + MAX_ANIO + ".");
         }
         Facultad facultad = new Facultad();
-        facultad.setCodigo(requerido(codigo, "código", MAX_CODIGO).toUpperCase());
+        facultad.setCodigo(requerido(codigo, "codigo", MAX_CODIGO).toUpperCase());
         facultad.setNombre(requerido(nombre, "nombre", MAX_NOMBRE));
         facultad.setOrdenPrelacion(ordenPrelacion);
         facultad.setAnioCreacion(anioCreacion);
@@ -154,14 +154,14 @@ public class FacultadNegocio {
 
     private void validarUnicos(Facultad facultad, Integer idActual) throws SQLException {
         if (esDeOtra(facultadDato.buscarPorCodigo(facultad.getCodigo()), idActual)) {
-            throw new IllegalArgumentException("Ya existe una facultad con el código '" + facultad.getCodigo() + "'.");
+            throw new IllegalArgumentException("Ya existe una facultad con el codigo '" + facultad.getCodigo() + "'.");
         }
         if (esDeOtra(facultadDato.buscarPorNombre(facultad.getNombre()), idActual)) {
             throw new IllegalArgumentException("Ya existe una facultad con el nombre '" + facultad.getNombre() + "'.");
         }
         Facultad mismoOrden = facultadDato.buscarPorOrden(facultad.getOrdenPrelacion());
         if (esDeOtra(mismoOrden, idActual)) {
-            throw new IllegalArgumentException("El orden de prelación " + facultad.getOrdenPrelacion()
+            throw new IllegalArgumentException("El orden de prelacion " + facultad.getOrdenPrelacion()
                     + " ya lo tiene la facultad '" + mismoOrden.getNombre() + "'.");
         }
     }

@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// RF-10: solo lectura; la bitácora la escriben los triggers y no admite UPDATE, DELETE ni TRUNCATE
+// RF-10: solo lectura; la bitacora la escriben los triggers y no admite UPDATE, DELETE ni TRUNCATE
 public class BitacoraDato {
 
     private static final String COLUMNAS = "id, tramite_id, usuario_id, rol, accion, entidad, entidad_id, "
@@ -32,7 +32,7 @@ public class BitacoraDato {
         }
     }
 
-    // Los más recientes primero
+    // Los mas recientes primero
     public List<RegistroBitacora> listarRecientes(int limite) throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM bitacora ORDER BY id DESC LIMIT ?";
         try (Connection conn = conexionDB.connect();
@@ -51,7 +51,7 @@ public class BitacoraDato {
         }
     }
 
-    // fn_verificar_bitacora: id del primer registro alterado, o null si la cadena de hash está íntegra
+    // fn_verificar_bitacora: id del primer registro alterado, o null si la cadena de hash esta integra
     public Integer verificarIntegridad() throws SQLException {
         try (Connection conn = conexionDB.connect();
              PreparedStatement ps = conn.prepareStatement("SELECT fn_verificar_bitacora()");

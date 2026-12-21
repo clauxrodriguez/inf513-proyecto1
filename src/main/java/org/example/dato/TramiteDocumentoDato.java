@@ -15,7 +15,7 @@ import java.util.List;
 
 /*
  * Triggers relacionados: trg_documento_antes (arancel_esperado; RECHAZADO si no es de la UAGRM),
- * trg_documento_totales (total_fojas del trámite; observación DOCUMENTO_EXTERNO),
+ * trg_documento_totales (total_fojas del tramite; observacion DOCUMENTO_EXTERNO),
  * trg_documento_valorado (observaciones VALORADO_FALTANTE / VALORADO_INSUFICIENTE) y trg_aud_documento.
  */
 public class TramiteDocumentoDato {
@@ -44,7 +44,7 @@ public class TramiteDocumentoDato {
         }
     }
 
-    // Un documento rechazado por ser externo vuelve a PENDIENTE si se corrige; el trigger lo rechaza de nuevo si sigue siéndolo
+    // Un documento rechazado por ser externo vuelve a PENDIENTE si se corrige; el trigger lo rechaza de nuevo si sigue siendolo
     public TramiteDocumento actualizar(TramiteDocumento documento) throws SQLException {
         String sql = "UPDATE tramite_documento SET catalogo_documento_id = ?, cantidad_paginas = ?, "
                 + "cantidad_materias = ?, emitido_por_uagrm = ?, "
@@ -95,7 +95,7 @@ public class TramiteDocumentoDato {
 
     /*
      * La FK de observacion es ON DELETE SET NULL: sus observaciones pendientes (p. ej. VALORADO_FALTANTE)
-     * quedarían sueltas y bloquearían el despacho, así que se anulan en la misma transacción.
+     * quedarian sueltas y bloquearian el despacho, asi que se anulan en la misma transaccion.
      */
     public void eliminar(Integer id) throws SQLException {
         try (Connection conn = conexionDB.connect()) {
@@ -133,7 +133,7 @@ public class TramiteDocumentoDato {
         }
     }
 
-    // Mismo orden que fn_asignar_folios: la foliación del PDF coincide con folio_inicio / folio_fin
+    // Mismo orden que fn_asignar_folios: la foliacion del PDF coincide con folio_inicio / folio_fin
     public List<TramiteDocumento> listarPorTramite(Integer tramiteId) throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM tramite_documento WHERE tramite_id = ? ORDER BY id";
         try (Connection conn = conexionDB.connect();

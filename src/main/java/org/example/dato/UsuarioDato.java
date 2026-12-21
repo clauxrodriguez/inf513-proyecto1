@@ -52,7 +52,7 @@ public class UsuarioDato {
         }
     }
 
-    // No modifica password ni estado: tienen sus propios métodos
+    // No modifica password ni estado: tienen sus propios metodos
     public void actualizar(Usuario usuario) throws SQLException {
         String sql = "UPDATE usuario SET nombres = ?, apellidos = ?, ci = ?, registro = ?, email = ?, telefono = ?, "
                 + "rol = ?::rol_usuario, carrera_id = ?, cargo = ?::cargo_institucional WHERE id = ?";
@@ -155,7 +155,7 @@ public class UsuarioDato {
         }
     }
 
-    // Decano activo de la facultad con mejor orden de prelación (Estatuto Orgánico)
+    // Decano activo de la facultad con mejor orden de prelacion (Estatuto Organico)
     public Integer buscarIdSuplenteEstatutario() throws SQLException {
         String sql = "SELECT fn_suplente_estatutario()";
         try (Connection conn = conexionDB.connect();
